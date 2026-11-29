@@ -1,0 +1,5 @@
+__pycache__/
+# build outputs: python -m sphinx -b html source html ; tools/make_artifact.py
+html/
+single/
+artifact/

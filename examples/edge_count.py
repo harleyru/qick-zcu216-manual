@@ -1,0 +1,25 @@
+from qick.asm_v2 import AveragerProgramV2
+
+GEN, RO = 12, 10                     # DC out 0 -> DC in 0（回环线；实际使用时 DC in 0 接探测器）
+TICK = 1 / 430.08                    # 一个 tProc 周期，µs
+
+
+class Count(AveragerProgramV2):
+    def _initialize(self, cfg):
+        self.declare_gen(ch=GEN, nqz=1, mixer_freq=0.0)
+        # 边沿计数：信号升过 high_threshold 记一次，降到 low_threshold 以下才重新待命
+        self.declare_readout(ch=RO, length=cfg["window"], edge_counting=True,
+                             high_threshold=cfg["high"], low_threshold=cfg["low"])
+        self.add_readoutconfig(ch=RO, name="rx", freq=0.0)
+        self.send_readoutconfig(ch=RO, name="rx", t=0)
+        self.add_pulse(ch=GEN, name="p", style="const", freq=0.0, phase=0.0, gain=0.8, length=9 * TICK)
+
+    def _body(self, cfg):
+        # 指令必须按时间顺序写：先开窗，再发脉冲
+        self.trigger(ros=[RO], t=0.2)
+        for k in range(cfg["n"]):
+            self.pulse(ch=GEN, name="p", t=1.0 + k * 43 * TICK)      # 21 ns 脉冲，间隔 100 ns
+
+
+prog = Count(soccfg, reps=1000, final_delay=10.0,
+             cfg={"n": 5, "window": 3.0, "high": 1500, "low": 700})

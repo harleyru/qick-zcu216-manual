@@ -1,0 +1,7 @@
+{#- The theme's breadcrumbs with a link to the same page in the other language at the right end. -#}
+{%- extends "!breadcrumbs.html" %}
+{%- block breadcrumbs_aside %}
+      <li class="wy-breadcrumbs-aside lang-switch">
+        <a class="lang-link" href="{{ pathto('../' ~ other_lang_dir ~ '/' ~ pagename ~ '.html', 1) }}" lang="{{ other_lang_code }}" data-lang="{{ other_lang_dir }}">{{ other_lang_label }}</a>
+      </li>
+{%- endblock %}

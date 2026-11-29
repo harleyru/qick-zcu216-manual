@@ -1,0 +1,106 @@
+# 机箱与端口
+
+机箱里是一块 ZCU216 评估板和一块 RF 板。RF 板上有 4 个 DAC 子卡槽位和 4 个 ADC 子卡槽位，每块子卡带自己的模拟前端。本手册对应的配置装了 4 块子卡，位置见下面的通道图。
+
+(hardware-map)=
+## 通道图
+
+程序里用的是**发生器编号**（gen）和**读出编号**（readout），不是面板上的口号。对应关系如下。
+
+<div class="slotrow-title">DAC 槽位（输出）</div>
+<div class="slots">
+  <div class="slot empty"><div class="pos">DAC 槽 0</div><div class="card">空</div><div>gen 0–3 在固件里，但没有子卡</div></div>
+  <div class="slot"><div class="pos">DAC 槽 1</div><div class="card">RF Out</div>
+    <div class="port"><span>RF out 0</span><span>gen 4</span></div>
+    <div class="port"><span>RF out 1</span><span>gen 5</span></div>
+    <div class="port"><span>RF out 2</span><span>gen 6</span></div>
+    <div class="port"><span>RF out 3</span><span>gen 7</span></div></div>
+  <div class="slot empty"><div class="pos">DAC 槽 2</div><div class="card">空</div><div>gen 8–11 在固件里，但没有子卡</div></div>
+  <div class="slot"><div class="pos">DAC 槽 3</div><div class="card">DC Out</div>
+    <div class="port"><span>DC out 0</span><span>gen 12</span></div>
+    <div class="port"><span>DC out 1</span><span>gen 13</span></div>
+    <div class="port"><span>DC out 2</span><span>gen 14</span></div>
+    <div class="port"><span>DC out 3</span><span>gen 15</span></div></div>
+</div>
+
+<div class="slotrow-title">ADC 槽位（输入）</div>
+<div class="slots">
+  <div class="slot"><div class="pos">ADC 槽 0</div><div class="card">DC In</div>
+    <div class="port"><span>DC in 0</span><span>readout 10</span></div>
+    <div class="port"><span>DC in 1</span><span>时间标记模块</span></div></div>
+  <div class="slot empty"><div class="pos">ADC 槽 1</div><div class="card">空</div><div>没有子卡</div></div>
+  <div class="slot"><div class="pos">ADC 槽 2</div><div class="card">RF In</div>
+    <div class="port"><span>RF in 0</span><span>readout 0</span></div>
+    <div class="port"><span>RF in 1</span><span>readout 2–9</span></div></div>
+  <div class="slot empty"><div class="pos">ADC 槽 3</div><div class="card">空</div><div>readout 1 接在这里，没有子卡</div></div>
+</div>
+
+:::{admonition} readout 1 不能用
+:class: warning
+
+固件里有 readout 1，但它接的 ADC 口上没有子卡。用它会报 "not connected to an RF signal chain"。
+:::
+
+(hardware-cards)=
+## 四块子卡
+
+| 子卡 | 通道数 | 前端 | 程序里能设的 |
+|---|---|---|---|
+| RF Out | 4 | 每路两级数控衰减器 + 一个可调滤波器 | 衰减 0–31.75 dB × 2，滤波器类型和频率 |
+| DC Out | 4 | 直流耦合放大器 | 只有通路开关 |
+| RF In | 2 | 每路一级数控衰减器 + 一个可调滤波器 | 衰减 0–31.75 dB，滤波器 |
+| DC In | 2 | 可变增益放大器 | 增益 −6 到 +26 dB |
+
+设置方法见[射频板控制](#rfboard)。
+
+:::{admonition} 接信号源之前先确认电平
+:class: danger
+
+本手册没有 RF In 和 DC In 最大允许输入电平的数据。把探测器、放大器或其他信号源接上去之前：
+
+- 先查 RF 板的硬件文档。
+- 从大衰减开始：RF In 的输入衰减设 31.75 dB，DC In 的增益设 −6 dB，外部再串衰减器。
+- 接入后看着读数逐步调整：RF In 逐步减小衰减，DC In 逐步提高增益。读数没到满量程、`acquire` 没有抛出 `ADCInterruptError`，都不能证明输入电平是安全的。
+
+手册的例子用的输入条件见[技术指标](#specs-readout)：RF in 0 的读数约 890 码，DC in 0 的脉冲约 0.19 V。
+:::
+
+(hardware-channels)=
+## 各通道的规格
+
+| 通道 | 类型 | 采样率 | 内部时钟或抽取后的速率 | 存储深度 | 载波或读出频率 |
+|---|---|---|---|---|---|
+| gen 4–7（RF Out） | `axis_signal_gen_v6` | 9584.64 MS/s | 599.04 MHz | 16384 点（1.709 µs） | 32 位 DDS，步进 2.2 Hz，无数字混频器。可用的输出频率见[技术指标](#specs-rf) |
+| gen 12–15（DC Out） | `axis_sg_int4_v2` | 6881.28 MS/s | 430.08 MHz | 8192 点（19.05 µs） | DDS ±860.16 MHz，另有数字混频器 |
+| readout 0（RF in 0） | `axis_dyn_readout_v1` | ADC 2457.6 MS/s | 抽取后 307.2 MS/s | 累加 8192 个值，波形 4096 点（13.33 µs） | 由处理器指令设定 |
+| readout 2–9（RF in 1） | `axis_pfb_readout_v4` | ADC 2457.6 MS/s | 每路 38.4 MS/s | 累加 8192，波形 1024 点（26.67 µs） | 由电脑端设定 |
+| readout 10（DC in 0） | `axis_dyn_readout_v1` | ADC 2457.6 MS/s | 抽取后 307.2 MS/s | 累加 8192，波形 4096 点 | 由处理器指令设定，直流用 0 |
+| 时间标记（DC in 1） | `qick_time_tagger` | ADC 2457.6 MS/s | 307.2 MHz | 4096 个时间标记 | — |
+
+(hardware-pins)=
+## 数字管脚
+
+| 管脚 | 用途 | 程序里 |
+|---|---|---|
+| SPARE0–SPARE3（1.8 V） | 通用数字输出 | `pins` 取编号 0–3，例如 `trigger(pins=[0])` |
+| SPARE4（1.8 V） | 仍然有输出，但同时驱动相位对齐模块 | 留给[相位对齐](#phase) |
+| SPARE5（1.8 V） | 外部启动输入 | `start_src="external"`，见[外部启动](#tproc-external) |
+
+数字管脚是 1.8 V 逻辑。把 SPARE0–SPARE4 接到外部设备的输入时，确认对方能识别 1.8 V 的高电平；把外部信号接到 SPARE5 时，先确认它的电平不超过这个输入允许的范围。电平不匹配时用电平转换器。
+
+(hardware-bench)=
+## 示例所用的接线
+
+手册里的示例和教程用到下面这些连接，每个示例开头写明它用哪几条。射频回环线也用于[对齐偏移校准](#phase-shift)。接实际的器件（微波输入、激光器的调制输入、计数器）之前，先核对它的负载、允许电平和逻辑电平。
+
+| 口 | 接到 | 用途 |
+|---|---|---|
+| RF out 0（gen 4） | 经 15 dB 衰减器到 RF in 0（readout 0） | 射频回环 |
+| RF out 1（gen 5） | 示波器 CH1，或实验的微波输入 | 微波输出 |
+| DC out 0（gen 12） | DC in 0（readout 10） | 直流回环 |
+| DC out 1（gen 13） | 示波器 CH2，或激光器的调制输入 | 门控信号 |
+| SPARE0 | 外部计数器的同步输入 | 同步 |
+
+回环时输出衰减设 30 + 10 dB、输入衰减设 20 dB，读数约 890 码，约为读数满量程（约 4840 码）的五分之一。
+
+按上面的接线，信号从发出到回到读出通道的延时是：射频 0.441 µs，直流 0.452 µs。读出窗口要相应地晚开，见[触发](#readouts-trigger)。换了电缆或接了器件后要重新测，见[找回路延时](#tutorial-cavity-latency)。

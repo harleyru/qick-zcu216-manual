@@ -1,14 +1,14 @@
 # Phase repeatability
 
-With no special measures, when you load the same program twice, the carrier phase is random. This page explains how to make the phase the same after every load.
+Without special measures, loading the same program twice gives a random carrier phase. Follow these three steps to get the same phase after every load.
 
-You need it when:
+You need phase repeatability when:
 
-- Results from several loads are averaged coherently or compared with each other, for example when you compare the phase of each point in a point-by-point scan.
+- You average or compare results coherently across loads, for example when comparing phases in a point-by-point scan.
 - You use `rounds` to average IQ traces over several rounds.
-- The phase of the microwave pulses must be fixed relative to another signal (another generator, an external reference).
+- You need the microwave pulses at a fixed phase relative to another signal, such as another generator or an external reference.
 
-You do not need it when you only compare the phases of the shots of one generator within one run: they are coherent anyway.
+If you only compare the phases of shots from one generator within a single run, you do not need this setup because those shots are already coherent.
 
 (phase-steps)=
 ## Procedure
@@ -22,20 +22,20 @@ You do not need it when you only compare the phases of the shots of one generato
 (phase-why)=
 ## How it works
 
-The phase is not repeatable for three reasons, and each has its own measure:
+Three effects make the phase random across loads, and each has a matching fix:
 
 | Cause | Measure |
 |---|---|
-| The oscillator of a generator keeps running between programs, so its phase is arbitrary when a new program starts | Reset the phase once at the start of the program |
-| The clocks of the processor and of the RF generators coincide only once every 65.1 ns (28 processor cycles). The moment at which the PC starts the processor is random, so which of the 28 cycles the time zero falls on is random too; the delay with which the phase reset command reaches the generator therefore takes one of 28 values, which differ by up to 4.8 carrier periods at 2.87 GHz | The phase-alignment module in the firmware: the program gives it a pulse at the start, and it restarts the processor time at a fixed position in the common period |
-| When the processor is stopped and started again, with a probability of about one third all channels shift together by 10, 11 or 21 processor cycles | Reset the processor before starting |
+| A generator's oscillator keeps running between programs, so it starts each new program at an arbitrary phase | Reset the phase once at the start of the program |
+| The clocks of the processor and the RF generators align only once every 65.1 ns (28 processor cycles). Because the PC starts the processor at a random moment, time zero lands on any one of those 28 cycles. The phase reset command therefore reaches the generator after one of 28 possible delays, differing by up to 4.8 carrier periods at 2.87 GHz | Use the phase-alignment module in the firmware. Your program sends it a pulse at the start, and it restarts processor time at a fixed position in the common period |
+| Stopping and starting the processor again shifts all channels together by 10, 11 or 21 processor cycles with a probability of about one third | Reset the processor before starting |
 
 (phase-shift)=
 ## Step 1: calibrate the alignment shift
 
-After the alignment, the program waits another `shift` processor cycles (0–27), which decides at which position in the common period the sequence lands. About half of the 28 positions are usable: at the other positions, the clock-domain crossing from the processor to the generator lands right on a clock edge, and that channel jumps back and forth between two states.
+After alignment, the program waits another `shift` processor cycles (0–27), which sets where the sequence lands in the common period. About half of the 28 positions are usable. At the other positions, the clock-domain crossing from the processor to the generator hits a clock edge, and that channel jumps back and forth between two states.
 
-Which positions are usable is determined by this particular load of the firmware, so **you must calibrate again after every restart of qick-server**. After a restart, wait a few minutes before you calibrate: right after a restart, the phases between the clocks are still drifting.
+Each firmware load has its own set of usable positions, so **you must calibrate again after every restart of qick-server**. Wait a few minutes after a restart before calibrating, because the phases between the clocks are still drifting.
 
 **Wiring**: RF loopback cable (RF out 0 through a 15 dB attenuator to RF in 0).
 
@@ -47,20 +47,20 @@ shift, info = choose_shift(rows)
 print(shift, info["clean"])
 ```
 
-- `scan_shifts` measures each of the 28 shifts once: at each shift it restarts a probe program 40 times and checks whether the phase read back falls in only one state.
-- `choose_shift` picks, among the shifts with only one state, the one farthest from the unusable positions.
-- The scan stops the running program and changes the attenuator settings of gen 4 and readout 0 (it does not change them back); when it ends, all generators stop their output. Before you start, make sure nobody else is using the instrument.
+- `scan_shifts` tests each of the 28 shifts by restarting a probe program 40 times at every shift and checking whether the read-back phase stays in a single state.
+- `choose_shift` picks the single-state shift farthest from the unusable positions.
+- The scan stops the running program and changes the attenuator settings of gen 4 and readout 0 without changing them back. When it ends, all generators stop outputting. Make sure nobody else is using the instrument before you start.
 
-**Expected result**: about half of the 28 shifts are usable (`info["clean"]`), and `shift` is an integer from 0 to 27. Write it down; you use it as the preamble parameter when you write programs.
+**Expected result**: about half of the 28 shifts are usable (`info["clean"]`), and `shift` is an integer from 0 to 27. Write it down so you can use it as the preamble parameter in your programs.
 
-After the calibration, load your own program a few times and confirm that the phase read back does not change.
+After calibrating, load your own program a few times and confirm that the read-back phase does not change.
 
-The scan uses gen 4. The unusable positions of the other generators on the same daughter card may differ by one or two shifts; the shift that `choose_shift` picks leaves a margin. To confirm for another generator, connect the loopback cable to its output port and scan again with `scan_shifts(soc, soccfg, gen=5)`.
+The scan uses gen 4. Other generators on the same daughter card can have unusable positions shifted by one or two steps, and `choose_shift` picks a shift that leaves a margin. To check another generator, connect the loopback cable to its output port and scan again with `scan_shifts(soc, soccfg, gen=5)`.
 
 :::{admonition} The delay of RF out relative to DC out varies with the shift
 :class: note
 
-For pulses scheduled at the same time, the RF out pulse arrives about 22 ns before the DC out pulse. The exact value varies with the alignment shift, by at most one RF clock period (1.67 ns). When you need nanosecond-level alignment, look at both outputs at once with an oscilloscope after the calibration, measure the delay, and issue the microwave commands that much later in the program.
+For pulses scheduled at the same time, the RF out pulse arrives about 22 ns before the DC out pulse. The exact value varies with the alignment shift by at most one RF clock period (1.67 ns). When you need nanosecond-level alignment, look at both outputs at once with an oscilloscope after calibration, measure the delay, and issue the microwave commands that much later in the program.
 :::
 
 (phase-preamble)=
@@ -75,17 +75,17 @@ Copy the `align()` function into your program and call it after all declarations
 
 | Parameter | Description |
 |---|---|
-| `gens` | The generators whose phase is to be repeatable. List every generator that must keep a phase relationship with the others; their reset pulses all use the single frequency `freq_mhz` |
+| `gens` | Generators whose phase must be repeatable. List every generator that needs to keep a phase relationship with the others. Their reset pulses all use the single frequency `freq_mhz` |
 | `freq_mhz` | Carrier frequency |
-| `shift` | The alignment shift obtained from the calibration in step 1 |
-| `readouts` | The readouts to reset together, written as `[(readout channel, name of the readout configuration), ...]`. These readout configurations must be defined with `phrst=1`. Not needed when you do not read back the phase |
+| `shift` | Alignment shift obtained from the calibration in step 1 |
+| `readouts` | Readouts to reset together, written as `[(readout channel, name of the readout configuration), ...]`. Define these readout configurations with `phrst=1`. Not needed when you do not read back the phase |
 
-The preamble does four things. Do not change them when you rewrite it:
+If you rewrite the preamble, keep these four rules unchanged:
 
-- After requesting the alignment, use `wait` (the processor really stops); you cannot use `delay`.
-- The phase reset uses a **zero-amplitude** pulse with `phrst=1`, and all generators are reset at the same moment. No later pulse carries `phrst`: a pulse with `phrst` is not output with the set phase.
-- The oscillator of a readout channel must be reset as well: at the same moment, call `send_readoutconfig` with a readout configuration that has `phrst=1`. List it in the `readouts` parameter and `align()` sends it for you.
-- Reset only once, at the start of the program. Resetting a generator again in the middle of the sequence destroys its coherence with the readout channel.
+- Call `wait` after requesting alignment so the processor really stops. Do not use `delay`.
+- Reset all generators at the same moment using a **zero-amplitude** pulse with `phrst=1`. Leave `phrst` off all later pulses, because a pulse with `phrst` is not output with the set phase.
+- Reset the readout channel's oscillator at the same moment by calling `send_readoutconfig` with a `phrst=1` readout configuration. List it in `readouts` and `align()` sends it for you.
+- Reset only once, at the start of the program. Resetting a generator again in the middle of the sequence breaks its coherence with the readout channel.
 
 (phase-start)=
 ## Step 3: reset the processor before starting
@@ -96,12 +96,12 @@ soc.tproc.reset()            # before every start
 soc.start_tproc()
 ```
 
-`prog.acquire()`, `acquire_decimated()` and `run_rounds()` start the processor themselves and already include the reset; you do not need to call it separately.
+`prog.acquire()`, `acquire_decimated()` and `run_rounds()` start the processor on their own and already include the reset, so you do not need to call it separately.
 
 (phase-results)=
 ## Results
 
-At 2.87 GHz, the phase spread (rms) across several loads:
+Measured rms phase spread at 2.87 GHz across several loads:
 
 | Measurement | Without the preamble | With the preamble |
 |---|---|---|
@@ -113,12 +113,12 @@ When you first play one frequency and then switch to another, the phase is repea
 (phase-cross)=
 ## Phase between the two daughter cards
 
-RF Out (gen 4–7) and DC Out (gen 12–15) are not in the same clock group. When both are listed in `gens` of the preamble, the phase between them is fixed as well: with a 100 MHz carrier from each side, the spread is 0.02° within one run and 0.01° across several loads.
+RF Out (gen 4–7) and DC Out (gen 12–15) are in different clock groups. When you list both in `gens` of the preamble, the phase between them stays fixed as well. With a 100 MHz carrier from each side, the spread is 0.02° within one run and 0.01° across several loads.
 
 (phase-limits)=
 ## Limitations
 
 | Limitation | Description |
 |---|---|
-| The phase relationship changes after you restart qick-server <span class="st no">Not available</span> | A restart reloads the firmware, and the phase relationship between the clocks changes with it. Phases before and after a restart cannot be compared, and the calibration must be redone |
-| The pulse start is quantized to the RF clock edge and can be off by up to one RF clock period (1.67 ns) | Phase alignment does not remove it; see [quantization of the pulse start](#clocks-common) |
+| The phase relationship changes after you restart qick-server <span class="st no">Not available</span> | Restarting reloads the firmware and changes the phase relationship between the clocks. You cannot compare phases before and after a restart, and you must redo the calibration |
+| The pulse start is quantized to the RF clock edge and can be off by up to one RF clock period (1.67 ns) | Phase alignment does not remove it. See [quantization of the pulse start](#clocks-common) |

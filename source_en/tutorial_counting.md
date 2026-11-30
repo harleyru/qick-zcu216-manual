@@ -1,26 +1,26 @@
 # Photon counting
 
-This tutorial opens two counting windows (signal and reference) in each sequence period and accumulates counts over many periods to get the total counts of the two windows and the contrast. The detector outputs one electrical pulse for each photon it detects. Connect the detector output to DC in 0.
+In this tutorial, you open two counting windows (signal and reference) in each sequence period and accumulate counts over many periods to get the total counts and contrast. The detector outputs one electrical pulse for each photon it detects. Connect its output to DC in 0.
 
 ## Wiring
 
 | Signal | Port | Channel |
 |---|---|---|
-| Pulse output of the detector | DC in 0 | readout 10 |
+| Detector pulse output | DC in 0 | readout 10 |
 | Laser gate | DC out 1 | gen 13 |
 
-Without a detector, connect DC out 0 (gen 12) to DC in 0 and generate test pulses with the [edge counting example](#counting-edge).
+If you do not have a detector, connect DC out 0 (gen 12) to DC in 0 and generate test pulses with the [edge counting example](#counting-edge).
 
 :::{admonition} Check the level before you connect a detector
 :class: danger
 
-This manual has no data for the maximum allowed input level of DC In. Before you connect the detector, check the hardware documentation of the RF board, check the detector's peak pulse voltage under the actual load (including overshoot) against the specified maximum input level, and add attenuation if necessary. The examples in this manual use a 0.19 V pulse. This is not the input limit.
+This manual does not list the maximum allowed input level for DC In. Before you connect a detector, look up the limit in the RF board hardware documentation, compare it against the detector's peak pulse voltage under the actual load (including overshoot), and add attenuation if necessary. The examples in this manual use a 0.19 V pulse, which is not the input limit.
 :::
 
 (tutorial-counting-look)=
 ## Step 1: look at the pulse and set the thresholds
 
-First use trace mode to see how high and how wide the detector pulses are and how large the baseline noise is. The program below only opens one 10 µs window and sends no pulse. With the detector connected, acquire several times until the trace contains one complete pulse and a section of baseline without a pulse. Do not use a trace without a pulse to set the thresholds. To test with a loopback cable, use the [edge counting example](#counting-edge) instead. It sends its own test pulses.
+First use trace mode to check the detector pulse height, pulse width, and baseline noise. The program below opens only one 10 µs window and sends no pulse. With the detector connected, acquire several times until a trace captures one complete pulse and a pulse-free section of baseline. Do not set the thresholds from a trace without a pulse. If you test with a loopback cable, use the [edge counting example](#counting-edge) instead, because it sends its own test pulses.
 
 ```{literalinclude} ../examples_en/look.py
 :language: python
@@ -32,14 +32,14 @@ soc.rfb_set_ro_dc(10, 0.0)                    # input gain 0 dB; increase it for
 trace = prog.acquire_decimated(soc, rounds=1, progress=False)[0][:, 0]     # I column, ADC units
 ```
 
-Read three numbers from the trace: baseline, pulse height, noise (rms). Then choose:
+Read the baseline, pulse height, and noise (rms) from the trace, then choose the thresholds:
 
 | Threshold | Value | Do not |
 |---|---|---|
-| `high_threshold` | baseline + 50 % of the pulse height | Set it less than 10 % of the pulse height above the baseline (ringing is counted); set it less than 5 times the noise above the baseline (false counts) |
+| `high_threshold` | baseline + 50 % of the pulse height | Set it less than 10 % of the pulse height above the baseline, which counts ringing, or less than 5 times the noise above the baseline, which causes false counts |
 | `low_threshold` | baseline + 25 % of the pulse height | Set it above `high_threshold` |
 
-Typical values with the test pulse: baseline −81 ADC units, pulse height 2662 ADC units, noise 3.7 ADC units. The corresponding thresholds are 1250 and 585. These are example values. After you change the detector, the termination or the gain, calculate them again from your own trace and enter them in `cfg["high"]` and `cfg["low"]` of the program.
+With the test pulse, typical values are a baseline of −81 ADC units, a pulse height of 2662 ADC units, and 3.7 ADC units of noise, giving thresholds of 1250 and 585. These are example values. After you change the detector, termination, or gain, recalculate them from your own trace and enter them in `cfg["high"]` and `cfg["low"]` of the program.
 
 (tutorial-counting-program)=
 ## Step 2: counting program with two windows
@@ -49,15 +49,15 @@ Typical values with the test pulse: baseline −81 ADC units, pulse height 2662 
 :caption: examples_en/signal_reference.py
 ```
 
-- `delay` is the time (µs) by which the counting window opens later than the laser gate command. It should equal the sum of the delays of the optical path, the detector, the cables and the instrument itself. With the loopback cable it is 0.452 µs. Determine it again after you connect the real optical path.
-- Window 1 reads the result of the dark time at the end of the previous shot (the reference section). Window 2 reads the result between the two laser pulses of this shot (the signal section). Window 1 of the first shot of every round is not preceded by a microwave pulse; for a strict comparison, discard the count from that window.
-- Write the commands in order of their `t`, from early to late. After you add microwave pulses, check that they fall after the previous laser turn-off and before the next laser turn-on. If they do not fit, increase `block`.
-- `final_delay=None, final_wait=0`: no extra wait is inserted between repetitions. The length of one repetition is exactly `2 × block`.
+- `delay` is the time in µs from the laser gate command to the opening of the counting window. It should equal the sum of the delays from the optical path, detector, cables, and instrument. With the loopback cable it is 0.452 µs. Determine it again after you connect the real optical path.
+- Window 1 reads the dark time at the end of the previous shot (the reference section), and window 2 reads the interval between the two laser pulses of this shot (the signal section). Because no microwave pulse precedes window 1 of the first shot in each round, discard that count for a strict comparison.
+- Write the commands in order of `t`, from early to late. After you add microwave pulses, check that they fall after the previous laser turn-off and before the next laser turn-on. Increase `block` if they do not fit.
+- Setting `final_delay=None, final_wait=0` inserts no extra wait between repetitions, so one repetition is exactly `2 × block` long.
 
 (tutorial-counting-read)=
 ## Step 3: run in rounds and fetch the counts
 
-One round has at most 4095 repetitions (the buffer holds 8191 values, 2 per repetition). After each round, fetch the counts of each window with `read_accumulated`:
+One round can have at most 4095 repetitions because the buffer holds 8191 values and each repetition uses 2. After each round, fetch the counts of each window with `read_accumulated`:
 
 ```python
 import numpy as np
@@ -77,22 +77,22 @@ contrast = (signal - reference) / (signal + reference)     # the denominator is 
 :::{admonition} Do not use the return value of acquire for counting
 :class: warning
 
-In the data that `acquire` itself returns, about one value in every 800 is replaced by a neighboring value. With two windows per repetition, the replacement value comes from the other window, so signal and reference mix. `read_accumulated` does not have this problem. For the cause, see [Get the data of every shot](#acquire-raw).
+In the data returned directly by `acquire`, about one value in every 800 is replaced by a neighboring value. When each repetition has two windows, that neighbor comes from the other window, so signal and reference mix. `read_accumulated` does not have this problem. See [Get the data of every shot](#acquire-raw) for the cause.
 :::
 
-**Speed**: in this example each repetition takes 32 µs. The sequence run time for one million repetitions is 32 s, plus the time to fetch the data in each round.
+In this example, each repetition takes 32 µs. The sequence runs for 32 s over one million repetitions, plus the time to fetch the data in each round.
 
 (tutorial-counting-live)=
 ## Watch the count rate live
 
-When you align the optics or look for the sample, you need an uninterrupted count-rate curve. Use [continuous readout](#stream): the windows follow one another, with a 13 ns gap between windows during which no pulses are counted, and the PC fetches the data in batches while the program runs.
+When you align the optics or look for the sample, you need an uninterrupted count-rate curve. Use [continuous readout](#stream), where windows follow one another with a 13 ns non-counting gap between them, and the PC fetches the data in batches while the program runs.
 
 (tutorial-counting-limits)=
 ## Limits
 
 | Limit | Description |
 |---|---|
-| Narrowest pulse | The narrowest pulse that is counted accurately is 7 ns (typical value). The readout channel has one sample every 3.26 ns, so narrower pulses can be missed |
-| Pulse spacing | Two pulses are separated when they are at least 7 ns apart and the signal returns below the low threshold. At shorter spacings, some pulses are missed |
-| Fluorescence trace versus time | Edge counting gives only the total within the window. For a trace, move the window position point by point, or use the [time tagger](#counting-tagger) |
-| Accumulation on the board | The processor cannot read the result of readout 10. The counts can only be accumulated after the PC fetches them |
+| Narrowest pulse | The narrowest pulse that the channel counts accurately is 7 ns (typical value). Because the readout channel samples once every 3.26 ns, it can miss narrower pulses |
+| Pulse spacing | The readout resolves two pulses when they are at least 7 ns apart and the signal returns below the low threshold. At shorter spacings, the readout misses some pulses |
+| Fluorescence trace versus time | Edge counting returns only the total within the window. To get a trace, move the window position point by point, or use the [time tagger](#counting-tagger) |
+| Accumulation on the board | The processor cannot read the result of readout 10, so you can only accumulate the counts after the PC fetches them |

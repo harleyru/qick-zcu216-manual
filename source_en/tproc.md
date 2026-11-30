@@ -1,6 +1,6 @@
 # Timing processor
 
-The tProc is a small processor. It executes the program in order and sends timestamped commands to the generators, readout channels and pins. It has loops, registers and conditional jumps, so long sequences and sweeps run entirely on the board; the PC does not have to reload the program point by point.
+The timing processor (tProc) is a small processor that executes a program in order and sends timestamped commands to the generators, readout channels, and digital pins. Because it has loops, registers, and conditional jumps, long sequences and sweeps run entirely on the board, and the PC does not have to reload the program point by point.
 
 (tproc-spec)=
 ## Specifications
@@ -15,7 +15,7 @@ The tProc is a small processor. It executes the program in order and sends times
 | Time resolution | 2.325 ns (430.08 MHz) |
 | Execution speed | 215.04 MHz clock, a few cycles per instruction |
 | Outputs | 16 waveform ports (generators 0–15), 19 trigger ports, 1 data port |
-| Inputs | 8 (results of readout 0–7; 0 and 2–7 are available) |
+| Inputs | 8 (results of readout 0–7, of which 0 and 2–7 are available) |
 | Features | Random-number generation, a divider, an arithmetic unit, and access to the current time |
 
 (tproc-time)=
@@ -24,18 +24,18 @@ The tProc is a small processor. It executes the program in order and sends times
 | Method | Effect |
 |---|---|
 | `delay(t)` | Moves the time reference later by `t` |
-| `delay_auto(t=0, gens=True, ros=True)` | Moves the time reference to the end of the last pulse or readout window, plus `t` |
+| `delay_auto(t=0, gens=True, ros=True)` | Moves the time reference to the end of the last pulse or readout window plus `t` |
 | `wait(t)` | Halts the processor until time reaches `t` after the reference |
-| `wait_auto(t=0, gens=False, ros=True)` | Halts the processor until the end of the last readout window, plus `t` |
-| `resync(t=0.05)` | Advances the time reference to at least `t` ahead of the execution time. Use it after waiting for an external signal |
+| `wait_auto(t=0, gens=False, ros=True)` | Halts the processor until the end of the last readout window plus `t` |
+| `resync(t=0.05)` | Advances the time reference to at least `t` ahead of the execution time. Call it after waiting for an external signal |
 
-The `t` in `pulse`, `trigger` and `send_readoutconfig` is relative to the time reference. For `pulse`, `t` can also be `"auto"`: immediately after the previous pulse on the same generator.
+The `t` argument in `pulse`, `trigger`, and `send_readoutconfig` is relative to the time reference. For `pulse`, you can also set `t` to `"auto"` to place the pulse immediately after the previous one on the same generator.
 
 :::{admonition} Two rules
 :class: warning
 
-- **Write commands in time order.** If a window trigger is written after 200 pulse instructions, the window of the first shot opens about 1.8 µs late.
-- **When the processor cannot keep up, commands go out late.** When a short period contains many pulses, the processor may fall behind schedule. Use loops to reduce the number of instructions, or leave a margin with `delay` at the start of the sequence.
+- **Write commands in time order.** If you place a window trigger after 200 pulse instructions, the window of the first shot opens about 1.8 µs late.
+- **Commands go out late when the processor cannot keep up.** If a short period contains many pulses, the processor may fall behind schedule. Use loops to reduce the number of instructions, or leave a margin with `delay` at the start of the sequence.
 :::
 
 (tproc-loops)=
@@ -50,11 +50,11 @@ self.close_loop()
 self.close_loop()
 ```
 
-- Each loop level uses one data register (16 in total). Loop names must be unique.
+- Each loop level uses one of the 16 data registers, and loop names must be unique.
 - The loop count is a 32-bit integer.
-- Advance time inside the loop body with `delay`; the time reference accumulates on every iteration.
+- Advance time inside the loop body with `delay` so the time reference accumulates on every iteration.
 
-A sequence that repeats for a long time (the loops in the example total 1 billion periods, about 8 hours; stop it yourself when you are done):
+The example below runs a sequence that repeats for a long time. Its loops total 1 billion periods, or about 8 hours, so stop it yourself when you are done.
 
 ```{literalinclude} ../examples_en/periodic.py
 :language: python
@@ -67,19 +67,19 @@ soc.tproc.reset()           # reset the processor before starting (see Phase rep
 soc.start_tproc()
 ```
 
-To stop:
+To stop the sequence:
 
 ```python
 soc.stop_tproc()            # stop the processor
 soc.reset_gens()            # generator outputs return to zero
 ```
 
-**Why use loops.** The program memory holds 4096 words and each pulse takes about one word, so an unrolled program holds at most about 3900 pulses. A repeated unit written as a loop is stored only once. A sequence with 2052 pulses per period (XY8-128, CPMG-1024) still fits unrolled; XY8-256 (4100 pulses) does not fit unrolled, and written as a loop it takes fewer than 200 words.
+Loops save program memory. Program memory holds 4096 words and each pulse takes about one word, so an unrolled program fits at most about 3900 pulses, whereas a repeated unit written as a loop is stored only once. A sequence with 2052 pulses per period (XY8-128 or CPMG-1024) still fits unrolled. By contrast, XY8-256 has 4100 pulses and does not fit unrolled, yet written as a loop it takes fewer than 200 words.
 
 :::{admonition} Make the loop unit an integer number of processor cycles long
 :class: note
 
-Each loop iteration advances the time reference by the same integer number of cycles. If the unit length is not an integer multiple of 2.325 ns, the rounding error accumulates with every iteration. In the examples, every time is written as `n * TICK`.
+Each loop iteration advances the time reference by the same integer number of processor cycles. If the unit length is not an integer multiple of 2.325 ns, the rounding error accumulates with every iteration. In the examples, every time is written as `n * TICK`.
 :::
 
 (tproc-sweeps)=
@@ -90,14 +90,14 @@ Each loop iteration advances the time reference by the same integer number of cy
 :caption: examples_en/sweep.py
 ```
 
-- `add_loop(name, count)` declares one sweep loop level. The loop added first is the outermost.
-- `QickSweep1D(loop, start, end)` is a quantity that varies linearly from `start` to `end` within that loop. You can use it as `freq`, `phase`, `gain` or `length`, and also as a time `t`.
-- To vary a quantity across several loop levels, use `start + QickSpan("loop1", span1) + QickSpan("loop2", span2)`.
+- `add_loop(name, count)` declares one sweep loop level, with the first loop you add on the outside.
+- `QickSweep1D(loop, start, end)` defines a value that varies linearly from `start` to `end` within that loop. You can use it for `freq`, `phase`, `gain`, `length`, or time `t`.
+- To vary a value across several loop levels, write `start + QickSpan("loop1", span1) + QickSpan("loop2", span2)`.
 - If the step is smaller than the hardware resolution, compilation raises an error.
 
-The array that `acquire` returns has additional dimensions for the sweeps. In the example above it is `(1, 21, 11, 2)`: 1 trigger × 21 frequencies × 11 gains × (I, Q).
+The array returned by `acquire` gains extra dimensions for the sweeps. In the example above, its shape is `(1, 21, 11, 2)` for 1 trigger × 21 frequencies × 11 gains × (I, Q).
 
-Get the actual sweep points (after rounding) as follows:
+Read the actual rounded sweep points with:
 
 ```python
 freqs = prog.get_pulse_param("probe", "freq", as_array=True)     # MHz
@@ -112,22 +112,22 @@ gains = prog.get_pulse_param("probe", "gain", as_array=True)
 :caption: examples_en/feedback.py
 ```
 
-`read_and_jump(ro_ch, component, threshold, test, label)`: reads the accumulated value of the most recent window of readout `ro_ch`. `component` is `"I"` or `"Q"`, and `test` is `">="` or `"<"`. If the condition is true, the program jumps to `label`.
+`read_and_jump(ro_ch, component, threshold, test, label)` reads the accumulated value from the most recent window on readout channel `ro_ch`. Set `component` to `"I"` or `"Q"` and `test` to `">="` or `"<"`. When the condition is true, the program jumps to `label`.
 
-- `threshold` is the **unnormalized accumulated sum** (the sum over the samples), a 24-bit signed integer.
+- `threshold` is the **unnormalized accumulated sum** over the samples, stored as a 24-bit signed integer.
 - Before reading, you must call `wait_auto` to wait until the window ends and the result reaches the processor.
-- Only readout 0–7 are connected to the processor; of these, 0 and 2–7 are available. readout 10 (DC in 0) is not connected and cannot be used for a conditional test.
-- Arrange the jump so that it skips only the pulse commands. Put the `delay_auto()` that advances the time reference after the label, so that both paths advance the time reference by the same amount.
+- Only readout 0–7 are connected to the processor, and of these, 0 and 2–7 are available. readout 10 (DC in 0) is not connected and cannot be used for a conditional test.
+- Arrange the jump so it skips only the pulse commands, and put the `delay_auto()` that advances the time reference after the label so both paths advance the time reference by the same amount.
 
-The threshold `100000` in the example is an example value; determine it for your own signal. First use `read_accumulated` to see the accumulated value of I with the probe pulse and without it (note the sign), and set the threshold midway between the two. With that threshold, the following pulse plays when the probe pulse is present and is skipped when it is absent.
+The threshold `100000` in the example is only an example value, so determine it for your own signal. First call `read_accumulated` to measure the accumulated I value with and without the probe pulse, paying attention to the sign, and set the threshold midway between the two. With that threshold, the following pulse plays when the probe pulse is present and is skipped when it is absent.
 
 Lower-level instructions <span class="st lib">Experimental</span>:
 
 | Method | Effect |
 |---|---|
-| `read_input(ro_ch)` | Reads the accumulated I and Q values into the special registers `s_port_l`, `s_port_h` |
-| `cond_jump(label, arg1, test, op=None, arg2=None)` | General conditional jump. `test`: `"Z"`/`"NZ"` (zero/non-zero), `"S"`/`"NS"` (negative/non-negative), `"F"`/`"NF"` (external flag). `op`: `"+"`, `"-"`, `">>"`, `"&"` |
-| `jump(label)`, `label(name)` | Unconditional jump, label |
+| `read_input(ro_ch)` | Reads the accumulated I and Q values into the special registers `s_port_l` and `s_port_h` |
+| `cond_jump(label, arg1, test, op=None, arg2=None)` | General conditional jump. `test` takes `"Z"`/`"NZ"` (zero/non-zero), `"S"`/`"NS"` (negative/non-negative), or `"F"`/`"NF"` (external flag), and `op` takes `"+"`, `"-"`, `">>"`, or `"&"` |
+| `jump(label)`, `label(name)` | Unconditional jump and label |
 | `call(label)`, `ret()` | Subroutine |
 
 (tproc-registers)=
@@ -141,11 +141,11 @@ Lower-level instructions <span class="st lib">Experimental</span>:
 | `write_reg(dst, src)` | Writes a constant or the value of another register |
 | `inc_reg(dst, src)` | Adds a constant or the value of a source register to the destination register |
 | `read_dmem(dst, addr)`, `write_dmem(addr, src)` | Reads and writes data memory |
-| `read_wmem(name)`, `write_wmem(name)` | Reads a waveform into the waveform registers or writes it back (to modify pulse parameters while the program runs) |
+| `read_wmem(name)`, `write_wmem(name)` | Reads a waveform into the waveform registers or writes it back to modify pulse parameters while the program runs |
 
-To read and write memory from the PC: `soc.load_mem(data, mem_sel="dmem", addr=0)`, `soc.read_mem(length, mem_sel="dmem", addr=0)`.
+Read and write memory from the PC with `soc.load_mem(data, mem_sel="dmem", addr=0)` and `soc.read_mem(length, mem_sel="dmem", addr=0)`.
 
-Aliases of the special registers: `s_rand` (random number), `s_usr_time` (current time), `s_div_q` / `s_div_r` (quotient and remainder of division), `s_arith_l` (arithmetic result). The library has no Python methods for them; write raw instructions with `asm_inst()`.
+Special registers use the aliases `s_rand` for a random number, `s_usr_time` for the current time, `s_div_q` and `s_div_r` for the quotient and remainder of division, and `s_arith_l` for the arithmetic result. The library has no Python methods for them, so write raw instructions with `asm_inst()`.
 
 (tproc-pins)=
 ## Digital pins
@@ -154,7 +154,7 @@ Aliases of the special registers: `s_rand` (random number), `s_usr_time` (curren
 self.trigger(pins=[0], t=0.0, width=0.02)      # 20 ns pulse on SPARE0
 ```
 
-- Available pins: 0–3 (SPARE0–SPARE3, 1.8 V).
+- Pins 0–3 are available (SPARE0–SPARE3, 1.8 V).
 - `width` defaults to 10 processor cycles (23 ns).
 - Trigger port 4 is reserved for [phase alignment](#phase).
 
@@ -167,7 +167,7 @@ self.trigger(pins=[0], t=0.0, width=0.02)      # 20 ns pulse on SPARE0
 prog.acquire(soc, start_src="external")        # each round waits for one pulse on SPARE5
 ```
 
-External start is level-sensitive: a periodic signal on SPARE5 restarts the program once per period, so send only one pulse per round.
+External start is level-sensitive. A periodic signal on SPARE5 restarts the program once per period, so send only one pulse per round.
 
 (tproc-inspect)=
 ## Inspect and export the program
@@ -177,4 +177,4 @@ External start is level-sensitive: a periodic signal on SPARE5 restarts the prog
 | `print(prog.asm())` | Assembly text |
 | `len(prog.binprog["pmem"])` | Number of program words used |
 | `prog.get_time_param(tag, "t")` | Rounded time of the command tagged `tag` |
-| `prog.get_pulse_param(name, "length")` | Rounded value of a pulse parameter; `"total_length"` is always available |
+| `prog.get_pulse_param(name, "length")` | Rounded value of a pulse parameter, with `"total_length"` always available |

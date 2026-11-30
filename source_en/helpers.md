@@ -1,6 +1,6 @@
 # Appendix: helper modules
 
-The `helpers/` directory supplied with the manual contains two modules and an instrument configuration file. The chapters describe how to use them; this appendix gives the source code. Add the `helpers` directory to the Python module search path to import the modules; see [Installation and connection](#install-pc).
+The `helpers/` directory supplied with the manual contains two modules and an instrument configuration file. The chapters cover how to use them, and this appendix provides the source code. Add the `helpers` directory to the Python module search path to import them. See [Installation and connection](#install-pc).
 
 | File | Contents | Where it is used |
 |---|---|---|

@@ -1,28 +1,28 @@
 # Quick start
 
-Four steps: send a pulse and see it on an oscilloscope; read back a signal; look at a time trace; turn off the outputs. Before you start, complete the [connection](#install-connect) to get `soc` and `soccfg`.
+This chapter takes you through four steps: send a pulse and see it on an oscilloscope, read back a signal, view a time trace, and turn off the outputs. Before you start, complete the [connection](#install-connect) to get `soc` and `soccfg`.
 
 (quickstart-pulse)=
 ## Step 1: Send a pulse
 
-**Wiring**: Connect RF out 1 to oscilloscope CH1 and DC out 1 to CH2, with both oscilloscope inputs set to 50 Ω. The synchronization pulse on digital pin 0 is available at the panel's SPARE0 connector (1.8 V logic); you can leave it unconnected if you do not need to observe it.
+**Wiring**: Connect RF out 1 to oscilloscope CH1 and DC out 1 to CH2, and set both inputs to 50 Ω. The synchronization pulse from digital pin 0 appears on the panel's SPARE0 connector (1.8 V logic). Leave it unconnected if you do not need to observe it.
 
-The program below sends a 100 ns pulse at 2.87 GHz on RF out 1, a 3 µs level on DC out 1 and a sync pulse on digital pin 0, and repeats 1000 times.
+This program sends a 100 ns pulse at 2.87 GHz on RF out 1, a 3 µs level on DC out 1, and a sync pulse on digital pin 0, repeating 1000 times.
 
 ```{literalinclude} ../examples_en/pulse_const.py
 :language: python
 :caption: examples_en/pulse_const.py
 ```
 
-A program has two parts: `_initialize` declares the channels to use and defines the pulses; `_body` describes one repetition in time order. Time is in microseconds, frequency is in MHz, and gain is from −1 to 1.
+Every program has two parts. You declare the channels and define the pulses in `_initialize`, and write one repetition in time order inside `_body`. Time is in microseconds, frequency is in MHz, and gain runs from −1 to 1.
 
-The example files in the manual all assume that `soccfg` already exists, and they end with `prog = ...`. Run the file contents after the connection code:
+All example files in this manual assume `soccfg` already exists and end with `prog = ...`. Run the file right after your connection code:
 
 ```python
 exec(open("examples_en/pulse_const.py", encoding="utf-8").read())      # replace the path with the location of your examples directory
 ```
 
-Before enabling the outputs, set the RF attenuators and open the DC path, and then run:
+Before enabling the outputs, set the RF attenuators and open the DC path, then run:
 
 ```python
 soc.rfb_set_gen_rf(5, 20.0, 10.0)      # the two attenuator stages of gen 5: 20 dB + 10 dB
@@ -30,14 +30,14 @@ soc.rfb_set_gen_dc(13)                 # open the DC output path of gen 13
 prog.run_rounds(soc, progress=False)   # returns after playing 1000 times
 ```
 
-**Expected result**: With the oscilloscope triggered on the rising edge of CH2, CH2 shows a 3 µs level (about 0.2 V), and CH1 shows a 100 ns microwave pulse about 5 µs after the start of the level, about 0.3 V peak to peak (about −6.6 dBm).
+**Expected result**: Trigger the oscilloscope on the rising edge of CH2. CH2 shows a 3 µs level (about 0.2 V), and CH1 shows a 100 ns microwave pulse about 5 µs after the level starts, at about 0.3 V peak to peak (about −6.6 dBm).
 
 (quickstart-readout)=
 ## Step 2: Read back a signal
 
-**Wiring**: First [turn off the outputs](#quickstart-stop), then connect RF out 0 to RF in 0 through a 15 dB attenuator. 15 dB is the configuration of this example, not a safety threshold: before you connect another signal source, read [Confirm the level before you connect a signal source](#hardware-cards).
+**Wiring**: [Turn off the outputs](#quickstart-stop) first, then connect RF out 0 to RF in 0 through a 15 dB attenuator. This 15 dB value only applies to this example and is not a safety threshold. Before connecting another signal source, read [Confirm the level before you connect a signal source](#hardware-cards).
 
-The program sends a 2 µs pulse on RF out 0 (gen 4) and opens a 1 µs integration window in the middle of the pulse. The signal takes 0.44 µs to travel from the output back to the readout channel (the loop latency). The window opens 0.5 µs after the signal arrives, so the trigger is at `t = 0.44 + 0.5`. After you change the cable or connect a device, measure the loop latency again.
+The program sends a 2 µs pulse on RF out 0 (gen 4) and opens a 1 µs integration window in the middle of it. The signal takes 0.44 µs to travel from the output back to the readout channel (the loop latency). Because the window opens 0.5 µs after the signal arrives, the trigger sits at `t = 0.44 + 0.5`. Measure the loop latency again after you change cables or connect a device.
 
 ```{literalinclude} ../examples_en/readout_loopback.py
 :language: python
@@ -57,14 +57,14 @@ i, q = iq[0][0]                        # readout index 0, window index 0: the av
 print(np.hypot(i, q))
 ```
 
-`acquire` returns one pair of I, Q values (the in-phase and quadrature components) for each readout window, not a point-by-point trace. This example first averages the samples within the window and then averages over the 200 repetitions; the result is in ADC units.
+`acquire` returns a single I, Q pair (in-phase and quadrature components) for each readout window rather than a point-by-point trace. This example averages the samples within the window first and then averages across all 200 repetitions. The result is in ADC units.
 
-**Expected result**: With the wiring and attenuation settings above, the amplitude is about 890. With different attenuation or cables, the reading changes accordingly.
+**Expected result**: With the wiring and attenuation above, the amplitude is about 890. Changing the attenuation or cables changes the reading.
 
 (quickstart-trace)=
 ## Step 3: Look at the time trace
 
-Use a different acquisition method to get I and Q for every sample in the window. In this example each window has about 307 points, and the total number of points for 200 repetitions exceeds the 4096-point decimated buffer, so change `reps` to 1. Keep the wiring and the `Loopback` class from step 2:
+Switch to a different acquisition method to capture I and Q for every sample in the window. Each window here has about 307 points, so 200 repetitions would exceed the 4096-point decimated buffer. Change `reps` to 1 while keeping the wiring and the `Loopback` class from step 2:
 
 ```python
 prog1 = Loopback(soccfg, reps=1, final_delay=10.0, cfg={"pulse": 2.0, "window": 1.0})
@@ -74,12 +74,12 @@ amp = np.hypot(iq[:, 0], iq[:, 1])
 print(len(t), (t[1] - t[0]) * 1e3, amp.mean(), amp.std())         # number of points, point spacing (ns), mean and fluctuation of the amplitude
 ```
 
-**Expected result**: 307 points, 3.26 ns between adjacent points, a mean amplitude around 890, and a standard deviation across points of about 150–180. The zero of `t` is the moment the window opens. Plot `amp` against `t` with matplotlib to see the trace directly. To see the leading and trailing edges of the pulse, make the window in the program longer and open it earlier; see [Find the loop latency](#tutorial-cavity-latency).
+**Expected result**: You get 307 points with 3.26 ns between adjacent points, a mean amplitude around 890, and a standard deviation across points of about 150–180. Zero on `t` marks the moment the window opens. Plot `amp` against `t` with matplotlib to see the trace directly. To capture the leading and trailing edges of the pulse, lengthen the window and open it earlier, as shown in [Find the loop latency](#tutorial-cavity-latency).
 
 (quickstart-stop)=
 ## Step 4: Turn off the outputs
 
-After a program finishes playing, the generators return to zero output automatically (except a pulse in periodic mode, which keeps playing). After you finish an experiment, or if the program is running in an infinite loop or an error occurs partway through, finish with the three steps below:
+Generators return to zero output automatically once a program finishes, though any pulse in periodic mode keeps playing. When you finish an experiment, or if a program runs in an infinite loop or fails partway through, run these three cleanup steps:
 
 ```python
 soc.stop_tproc()                       # stop the processor
@@ -96,6 +96,6 @@ When you start a program yourself with `soc.start_tproc()`, call `soc.tproc.rese
 
 ## Next steps
 
-- The structure of a program and how times are calculated: [Software overview](#software).
-- Complete examples: [Tutorials](#tutorials).
-- The parameters of every method: [Programming interface](#api).
+- Read [Software overview](#software) for program structure and how times are calculated.
+- Browse complete examples in [Tutorials](#tutorials).
+- Check method parameters in [Programming interface](#api).

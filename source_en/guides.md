@@ -1,6 +1,6 @@
 # In-depth guides
 
-Topics that need several steps working together: making the phase the same after every load, reading out continuously without gaps, putting several frequencies on one RF output at the same time, and maintaining the firmware.
+These guides cover topics that need several steps working together. They explain how to make the phase the same after every load, read out continuously without gaps, output several frequencies on one RF output at the same time, and maintain the firmware.
 
 ```{toctree}
 :maxdepth: 2

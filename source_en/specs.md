@@ -136,6 +136,22 @@ Loopback conditions: gen 12 gain 0.8, input gain 0 dB.
 | Rate without data loss, up to a few seconds | 850 000 windows/s |
 | Time of one poll | About 3 ms |
 
+(specs-multitone)=
+## Multi-tone output
+
+Requires the multi-tone firmware, see [Multi-tone output](#multitone). Loopback measurement at 2870, 2900 and 2950 MHz, gen 4 and one spare generator at gain 0.4 each; the commands of the spare generator are 2 processor cycles later.
+
+| Quantity | Value |
+|---|---|
+| Amplitude of a spare generator alone, relative to gen 4 | Within 1 % |
+| Phase difference between a spare generator and gen 4 (when the two start in the same clock cycle) | Within ±0.3°, equivalent to 0.3 ps |
+| Two generators added in phase, relative to one generator at twice the gain | Within 1 % |
+| Residue of two generators added in antiphase | Below −27 dB (limited by the readout noise) |
+| Residue on the original output when routed to another output | Below −46 dB (limited by the readout noise) |
+| Share of starts together with gen 4 | About 80 %; the rest are one generator clock cycle (1.669 ns) late |
+| Time of the RF outputs, relative to the firmware this manual describes | 10 ns later |
+| Lead of RF out relative to DC out | About 12 ns, varies with the alignment shift |
+
 (specs-speed)=
 ## Speed
 

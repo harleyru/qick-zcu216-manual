@@ -25,6 +25,19 @@
 - **数字管脚只有 0–3。** 触发口 4 被相位对齐模块占用，`soccfg` 里不把它列为输出管脚。
 - **RF Out 的发生器没有数字混频器。** `declare_gen` 时不给 `mixer_freq`。
 
+(maintenance-multitone)=
+## 多频固件
+
+固件名：`2026-11-30_216_tprocv2r26_rfbv2_v6tile1_palign_sum_a`。`print(soccfg)` 输出的构建时间是 `Mon Nov 30 06:33:15 2026`。获取方式同上。
+
+它在上面那版固件的基础上多改了一处：
+
+| 改动 | 上面的固件 | 多频固件 | 对使用的影响 |
+|---|---|---|---|
+| 没有子卡的全速率发生器（gen 0–3） | 没有输出 | 数字相加到 RF Out 的四个发生器上，由处理器数据口上的路由字选择加到哪一个输出 | 一个 RF 输出可以同时带最多五个频率，见[多频输出](#multitone) |
+
+其余模块相同，`soccfg` 里的通道也相同。换用它时的几处差别（所有 RF 输出晚 10 ns 等）见[和原固件的差别](#multitone-diff)。安装步骤和[更换固件](#maintenance-change)一样。
+
 (maintenance-restart)=
 ## 重启 qick-server
 

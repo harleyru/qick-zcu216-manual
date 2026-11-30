@@ -119,6 +119,6 @@ DC Out 发生器和处理器用同一个时钟，所以它的输出时刻没有 
 
 | | 状态 | 原因 |
 |---|---|---|
-| 8 路复用发生器 | <span class="st no">不可用</span> | 这版固件里没有。要多个音同时发，用几个发生器在外部合路 |
-| gen 0–3、gen 8–11 | <span class="st no">不可用</span> | 对应槽位没有子卡 |
+| 8 路复用发生器 | <span class="st no">不可用</span> | 这版固件里没有。要多个音同时发，用几个发生器在外部合路，或者换用多频固件，见[多频输出](#multitone) |
+| gen 0–3、gen 8–11 | <span class="st no">不可用</span> | 对应槽位没有子卡。多频固件把 gen 0–3 加到 RF 输出上，见[多频输出](#multitone) |
 | `soc.set_iq()` 恒定 IQ 输出 | <span class="st no">不可用</span> | 固件里没有这个模块 |

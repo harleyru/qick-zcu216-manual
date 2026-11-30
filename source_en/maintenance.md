@@ -25,6 +25,19 @@ This leads to three differences to keep in mind when you consult the official QI
 - **The digital pins are only 0–3.** Trigger port 4 is taken by the phase alignment module, and `soccfg` does not list it as an output pin.
 - **The generators of RF Out have no digital mixer.** Do not give `mixer_freq` in `declare_gen`.
 
+(maintenance-multitone)=
+## The multi-tone firmware
+
+Firmware name: `2026-11-30_216_tprocv2r26_rfbv2_v6tile1_palign_sum_a`. The build time printed by `print(soccfg)` is `Mon Nov 30 06:33:15 2026`. Obtain it in the same way.
+
+It is the firmware above with one more change:
+
+| Change | Firmware above | Multi-tone firmware | Effect on use |
+|---|---|---|---|
+| Full-speed generators without a daughter card (gen 0–3) | No output | Added digitally to the four generators of RF Out; a routing word on the processor's data port selects the output each one is added to | One RF output can carry up to five frequencies at the same time, see [Multi-tone output](#multitone) |
+
+The other blocks are the same, and so are the channels in `soccfg`. For what differs when you use it (all RF outputs are 10 ns later, among others), see [Differences from the base firmware](#multitone-diff). Install it as described in [Change the firmware](#maintenance-change).
+
 (maintenance-restart)=
 ## Restart qick-server
 

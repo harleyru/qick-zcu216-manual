@@ -119,6 +119,6 @@ The DC Out generators use the same clock as the processor, so their output time 
 
 | | Status | Cause |
 |---|---|---|
-| 8-channel multiplexed generator | <span class="st no">Not available</span> | Not in this firmware version. To send several tones at the same time, combine several generators externally |
-| gen 0–3, gen 8–11 | <span class="st no">Not available</span> | The corresponding slots have no daughter card |
+| 8-channel multiplexed generator | <span class="st no">Not available</span> | Not in this firmware version. To send several tones at the same time, combine several generators externally, or use the multi-tone firmware, see [Multi-tone output](#multitone) |
+| gen 0–3, gen 8–11 | <span class="st no">Not available</span> | The corresponding slots have no daughter card. The multi-tone firmware adds gen 0–3 to the RF outputs, see [Multi-tone output](#multitone) |
 | `soc.set_iq()` constant IQ output | <span class="st no">Not available</span> | The firmware does not have this block |

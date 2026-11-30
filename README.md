@@ -2,6 +2,8 @@
 
 **English** | [中文](README_zh.md)
 
+**Read the manual online: <https://harleyru.github.io/qick-zcu216-manual/en/>** (Chinese edition: <https://harleyru.github.io/qick-zcu216-manual/zh/>)
+
 User manual for the QICK chassis (ZCU216 + RF board v2) running the firmware `2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c`:
 how to connect it, how to write pulse programs, how to retrieve data, and its typical specifications.
 
@@ -9,7 +11,7 @@ The manual is for everyone who uses this firmware. This repository contains no p
 
 The manual has a Chinese and an English edition; the Chinese edition is the master. A language button at the top right of every page opens the same page in the other language.
 
-The manual is generated with Sphinx and the Read the Docs theme, the same template as the instrument vendors' online manuals. Open `html/index.html` to read it.
+The manual is generated with Sphinx and the Read the Docs theme, the same template as the instrument vendors' online manuals. It is published at https://harleyru.github.io/qick-zcu216-manual/ (built by `.github/workflows/pages.yml` on every push to main); a local build opens at `html/index.html`.
 
 ## Layout
 

@@ -2,11 +2,11 @@ import numpy as np
 from qick.asm_v2 import AveragerProgramV2
 
 GEN, MARK, F = 5, 13, 2870.0       # RF out 1，DC out 1（示波器触发），载波 MHz
-N = 16 * 24                         # 包络长度：24 个 599.04 MHz 周期 = 384 个 DAC 采样点 = 40.06 ns
+N = 16 * 24                         # 包络长 24 个 599.04 MHz 周期 = 384 个 DAC 采样点 = 40.06 ns
 
 
 def edges(kind, t_edge_ns, fs):
-    """平顶包络，两边各 t_edge_ns：kind = "lin"（线性斜坡）或 "cos"（升余弦）。"""
+    """平顶包络，两边各 t_edge_ns。kind 为 "lin"（线性斜坡）或 "cos"（升余弦）。"""
     k = np.arange(N) / fs * 1e3                        # 采样时刻，ns
     T = N / fs * 1e3
     x = np.clip(np.minimum(k, T - k) / t_edge_ns, 0, 1)
@@ -31,7 +31,7 @@ class EnvelopeCompare(AveragerProgramV2):
             self.add_envelope(ch=GEN, name=name, idata=vmax * env, qdata=np.zeros(N))
             self.add_pulse(ch=GEN, name=name, style="arb", envelope=name, freq=F, phase=0.0, gain=cfg["gain"])
         self.add_pulse(ch=GEN, name="const", style="const", freq=F, phase=0.0, gain=cfg["gain"],
-                       length=N / fs)                  # 对照：同样增益和长度的 const 脉冲
+                       length=N / fs)                  # 同样增益和长度的 const 脉冲作对照
         self.add_pulse(ch=MARK, name="mark", style="const", freq=0.0, phase=0.0, gain=0.8, length=0.5)
         self.names = list(shapes) + ["const"]
 

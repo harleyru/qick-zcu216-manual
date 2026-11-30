@@ -22,7 +22,7 @@ class Conditional(AveragerProgramV2):
         self.read_and_jump(ro_ch=RO, component="I", threshold=cfg["threshold"], test="<", label="skip")
         self.pulse(ch=DRIVE, name="pi", t=0.0)
         self.label("skip")
-        self.delay_auto()                     # 写在标签之后：跳过和不跳过，时间基准都后移同样多
+        self.delay_auto()                     # 放在标签后面，不管跳不跳过，时间基准都后移同样多
 
 
 prog = Conditional(soccfg, reps=100, final_delay=10.0, cfg={"threshold": 100000})   # 阈值是例值，按你的信号重新定

@@ -4,7 +4,7 @@ TICK = 1 / 430.08                    # one tProc cycle, µs
 
 
 class Periodic(QickProgramV2):
-    """Continuously repeating sequence without readout: laser gate, sync pulse and 8 microwave pulses, period 30 µs."""
+    """Continuously repeating sequence without readout. Each 30 µs period plays a laser gate, a sync pulse, and 8 microwave pulses."""
 
     def __init__(self, soccfg):
         super().__init__(soccfg)
@@ -21,7 +21,7 @@ class Periodic(QickProgramV2):
         self.pulse(ch=13, name="laser", t=0.0)
         self.trigger(pins=[0], t=0.0, width=0.02)
         self.delay(15.0)                                 # move the time reference to 15 µs
-        # The repeating unit is played by a tProc loop: the unit length is an integer number of tProc cycles
+        # Play the repeating unit in a tProc loop. The unit length is an integer number of tProc cycles.
         self.open_loop(4, name="unit")
         self.pulse(ch=5, name="x", t=0.0)
         self.pulse(ch=5, name="y", t=86 * TICK)          # 200 ns later

@@ -18,7 +18,7 @@ class Sweep2D(AveragerProgramV2):
         self.add_pulse(ch=GEN, name="probe", ro_ch=RO, style="const", freq=f, phase=0.0, gain=g, length=2.0)
 
     def _body(self, cfg):
-        self.send_readoutconfig(ch=RO, name="rx", t=0)   # frequency changes: resend the readout configuration each shot
+        self.send_readoutconfig(ch=RO, name="rx", t=0)   # frequency changes, so resend the readout configuration each shot
         self.pulse(ch=GEN, name="probe", t=0.1)
         self.trigger(ros=[RO], t=0.1 + 0.44 + 0.5)
 

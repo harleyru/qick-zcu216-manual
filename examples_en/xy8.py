@@ -2,14 +2,14 @@ from qick.asm_v2 import QickProgramV2
 
 TICK = 1 / 430.08                    # processor cycle, µs
 RFCLK = 1 / 599.04                   # RF generator cycle, µs
-SKEW = 0.0223                        # RF output leads DC output by 22.3 ns: send microwave commands this much later
+SKEW = 0.0223                        # RF output leads DC output by 22.3 ns, so send microwave commands this much later
 PI2, PI = 12 * RFCLK, 24 * RFCLK     # 20.03 ns, 40.06 ns
-PITCH = 86                           # spacing of adjacent π pulses: 86 processor cycles = 199.96 ns
+PITCH = 86                           # spacing of adjacent π pulses, 86 processor cycles = 199.96 ns
 MW_AT = 15.0                         # start of the microwave block after the laser gate, µs
 
 
 class XY8(QickProgramV2):
-    """XY8-n: laser gate 14 µs, π/2 – (XYXYYXYX)^n – π/2 played in the dark time, sync pulse at the period start."""
+    """XY8-n sequence with a 14 µs laser gate, π/2 – (XYXYYXYX)^n – π/2 in the dark time, and a sync pulse at the period start."""
 
     def __init__(self, soccfg, n, shift):
         super().__init__(soccfg)
@@ -22,7 +22,7 @@ class XY8(QickProgramV2):
         self.add_pulse(ch=5, name="rst", style="const", freq=2870.0, phase=0.0, gain=0.0, length=0.01, phrst=1)
 
         # Phase-alignment preamble (see "Phase repeatability")
-        pins = list(self.tproccfg["output_pins"])           # trigger port 4 is not in the library pin table: add it
+        pins = list(self.tproccfg["output_pins"])           # trigger port 4 is not in the library pin table, so add it
         if not any(p[0] == "trig" and int(p[1]) == 4 for p in pins):
             pins.append(("trig", 4, 0, "trig_4_o"))
         self.tproccfg = dict(self.tproccfg, output_pins=pins)   # edits this program's own copy, not the shared soccfg
@@ -34,7 +34,7 @@ class XY8(QickProgramV2):
         self.pulse(ch=5, name="rst", t=0)
         self.delay(1.0)
 
-        # One period: the period length is an integer number of processor cycles
+        # One period. Period length is an integer number of processor cycles.
         block = n * 8 * PITCH                            # length of the microwave block, in processor cycles
         period = round((MW_AT + 2.0) / TICK) + block
         self.open_loop(1000, name="outer")

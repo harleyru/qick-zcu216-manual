@@ -2,7 +2,7 @@ from qick.asm_v2 import AveragerProgramV2
 
 
 class SignalReference(AveragerProgramV2):
-    """Each shot: two laser gates, one counting window each. The microwave sequence goes between the two laser gates."""
+    """Two laser gates per shot, each with one counting window. The microwave sequence goes between the two laser gates."""
 
     def _initialize(self, cfg):
         self.declare_gen(ch=13, nqz=1, mixer_freq=0.0)
@@ -15,11 +15,11 @@ class SignalReference(AveragerProgramV2):
     def _body(self, cfg):
         b = cfg["block"]                                          # interval between the two laser gates
         self.pulse(ch=13, name="laser", t=0.0)
-        self.trigger(ros=[10], t=cfg["delay"])                    # window 1: reads the previous shot's final dark time
-        # ... put the microwave pulses of the signal segment here (window 2 reads the result) ...
+        self.trigger(ros=[10], t=cfg["delay"])                    # window 1 reads the previous shot's final dark time
+        # ... put the microwave pulses for the signal segment here (window 2 reads the result) ...
         self.pulse(ch=13, name="laser", t=b)
         self.trigger(ros=[10], t=b + cfg["delay"])                # window 2
-        # ... put the microwave pulses of the reference segment here (window 1 of the next shot reads the result) ...
+        # ... put the microwave pulses for the reference segment here (window 1 of the next shot reads the result) ...
         self.delay(2 * b)
 
 

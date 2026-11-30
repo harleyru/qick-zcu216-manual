@@ -1,9 +1,9 @@
 from qick.asm_v2 import AveragerProgramV2
 
-RF, SPARE, RO = 4, 0, 0              # RF out 0 自己的发生器；一个备用发生器；RF in 0
+RF, SPARE, RO = 4, 0, 0              # RF out 0 自己的发生器、一个备用发生器、RF in 0
 F1, F2 = 2870.0, 2890.0              # 同时输出的两个频率，MHz
-ROUTE = 0                            # 路由字：四个备用发生器都加到 RF out 0
-LATENCY = 0.45                       # 回环线的回路延时，µs；接了器件后要重新测
+ROUTE = 0                            # 路由字，把四个备用发生器都加到 RF out 0
+LATENCY = 0.45                       # 回环线的回路延时，µs。接了器件后要重新测
 
 
 class TwoTones(AveragerProgramV2):
@@ -24,7 +24,7 @@ class TwoTones(AveragerProgramV2):
     def _body(self, cfg):
         late = self.soccfg.cycles2us(2)                              # 2 个处理器周期，4.65 ns
         self.pulse(ch=RF, name="a", t=0.0)
-        self.pulse(ch=SPARE, name="b", t=late)                       # gen 4 的命令晚 2 个周期：备用发生器等它
+        self.pulse(ch=SPARE, name="b", t=late)                       # gen 4 的命令晚 2 个周期，所以备用发生器等它
         self.trigger(ros=[RO], t=LATENCY + 0.5)
 
 

@@ -7,11 +7,11 @@ class Shapes(AveragerProgramV2):
         gen, f = 5, 2870.0
         self.declare_gen(ch=gen, nqz=1)
 
-        # 库自带的包络：长度和 sigma 的单位是 µs
+        # 库自带包络的长度和 sigma 单位是 µs
         self.add_gauss(ch=gen, name="g", sigma=0.02, length=0.1)
         self.add_cosine(ch=gen, name="c", length=0.05, even_length=True)   # flat_top 要偶数个周期
 
-        # 自定义包络：单位是 DAC 采样点，长度必须是每周期采样数（v6 为 16）的整数倍
+        # 自定义包络单位是 DAC 采样点。长度必须是每周期采样数（v6 为 16）的整数倍
         n = 16 * 30                                      # 30 个 599.04 MHz 周期 = 50.1 ns
         ramp = np.linspace(0, self.get_maxv(gen), n)
         self.add_envelope(ch=gen, name="ramp", idata=ramp, qdata=np.zeros(n))

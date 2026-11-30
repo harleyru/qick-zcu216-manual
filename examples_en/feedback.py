@@ -17,12 +17,12 @@ class Conditional(AveragerProgramV2):
         self.pulse(ch=GEN, name="probe", t=0.0)
         self.trigger(ros=[RO], t=0.94)
         self.wait_auto(t=0.1)                 # the processor waits here until 0.1 µs after the readout window ends
-        self.delay_auto(t=0.3)                # time reference: 0.3 µs after the probe pulse and the readout window end
-        # Skip the pulse below if the accumulated I value of the readout is less than the threshold
+        self.delay_auto(t=0.3)                # move the time reference to 0.3 µs after both the probe pulse and readout window end
+        # Skip the pulse below if the accumulated readout I value is less than the threshold
         self.read_and_jump(ro_ch=RO, component="I", threshold=cfg["threshold"], test="<", label="skip")
         self.pulse(ch=DRIVE, name="pi", t=0.0)
         self.label("skip")
-        self.delay_auto()                     # after the label: the time reference advances equally, skip or not
+        self.delay_auto()                     # put after the label so the time reference advances equally whether skipped or not
 
 
-prog = Conditional(soccfg, reps=100, final_delay=10.0, cfg={"threshold": 100000})   # example value: set for your signal
+prog = Conditional(soccfg, reps=100, final_delay=10.0, cfg={"threshold": 100000})   # threshold is an example value. Set it for your signal

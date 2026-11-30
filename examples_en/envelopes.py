@@ -7,11 +7,11 @@ class Shapes(AveragerProgramV2):
         gen, f = 5, 2870.0
         self.declare_gen(ch=gen, nqz=1)
 
-        # Envelopes built into the library: length and sigma are in µs
+        # Built-in envelopes take length and sigma in µs
         self.add_gauss(ch=gen, name="g", sigma=0.02, length=0.1)
         self.add_cosine(ch=gen, name="c", length=0.05, even_length=True)   # flat_top needs an even number of cycles
 
-        # Custom envelope in DAC samples; length must be an integer multiple of the samples per cycle (16 for v6)
+        # Custom envelopes use DAC samples. Length must be an integer multiple of samples per cycle (16 for v6)
         n = 16 * 30                                      # 30 cycles of 599.04 MHz = 50.1 ns
         ramp = np.linspace(0, self.get_maxv(gen), n)
         self.add_envelope(ch=gen, name="ramp", idata=ramp, qdata=np.zeros(n))

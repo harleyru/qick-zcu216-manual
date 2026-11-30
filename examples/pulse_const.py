@@ -3,8 +3,8 @@ from qick.asm_v2 import AveragerProgramV2
 
 class OnePulse(AveragerProgramV2):
     def _initialize(self, cfg):
-        self.declare_gen(ch=5, nqz=1)                    # RF out 1：2870 MHz 在第一奈奎斯特区
-        self.declare_gen(ch=13, nqz=1, mixer_freq=0.0)   # DC out 1：int4 发生器必须给 mixer_freq
+        self.declare_gen(ch=5, nqz=1)                    # RF out 1 上的 2870 MHz 在第一奈奎斯特区
+        self.declare_gen(ch=13, nqz=1, mixer_freq=0.0)   # DC out 1 上的 int4 发生器必须给 mixer_freq
         self.add_pulse(ch=5, name="mw", style="const", freq=2870.0, phase=0.0, gain=0.8, length=0.1)
         self.add_pulse(ch=13, name="gate", style="const", freq=0.0, phase=0.0, gain=0.8, length=3.0)
 

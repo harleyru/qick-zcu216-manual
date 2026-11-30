@@ -12,7 +12,7 @@ class Spectroscopy(AveragerProgramV2):
                        length=cfg["pulse"])
 
     def _body(self, cfg):
-        self.send_readoutconfig(ch=0, name="rx", t=0)        # frequency changes: resend each shot
+        self.send_readoutconfig(ch=0, name="rx", t=0)        # frequency changes, so resend each shot
         self.pulse(ch=4, name="probe", t=0.1)
         self.trigger(ros=[0], t=0.1 + cfg["latency"] + cfg["settle"])
 

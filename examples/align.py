@@ -9,9 +9,9 @@ def align(prog, gens, freq_mhz, shift, readouts=()):
     gens      要让相位可重复的发生器
     freq_mhz  载波频率
     shift     对齐偏移 0..27（对齐偏移校准得到的值）
-    readouts  要一起复位的读出：[(读出通道, 读出配置的名字), ...]，配置定义时带 phrst=1
+    readouts  要一起复位的读出，写成 [(读出通道, 读出配置的名字), ...]，配置定义时带 phrst=1
     """
-    # 触发口 4 同时接了 SPARE4 管脚和 phase_align，QICK 库因此不把它列进管脚表：补上一项
+    # 触发口 4 同时接了 SPARE4 管脚和 phase_align，QICK 库因此不把它列进管脚表。这里补上一项
     pins = list(prog.tproccfg["output_pins"])
     if not any(p[0] == "trig" and int(p[1]) == ALIGN_PORT for p in pins):
         pins.append(("trig", ALIGN_PORT, 0, "trig_4_o"))

@@ -4,7 +4,7 @@ TICK = 1 / 430.08                    # 一个 tProc 周期，µs
 
 
 class Periodic(QickProgramV2):
-    """不带读出、一直重复播放的序列：激光门、同步脉冲和 8 个微波脉冲，周期 30 µs。"""
+    """不带读出的连续重复序列。每个 30 µs 周期包含激光门、同步脉冲和 8 个微波脉冲。"""
 
     def __init__(self, soccfg):
         super().__init__(soccfg)
@@ -21,7 +21,7 @@ class Periodic(QickProgramV2):
         self.pulse(ch=13, name="laser", t=0.0)
         self.trigger(pins=[0], t=0.0, width=0.02)
         self.delay(15.0)                                 # 时间基准移到 15 µs
-        # 重复单元用 tProc 循环播放：单元长度取整数个 tProc 周期
+        # 用 tProc 循环播放重复单元，单元长度取整数个 tProc 周期
         self.open_loop(4, name="unit")
         self.pulse(ch=5, name="x", t=0.0)
         self.pulse(ch=5, name="y", t=86 * TICK)          # 200 ns 之后

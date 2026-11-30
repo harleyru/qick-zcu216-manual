@@ -13,7 +13,7 @@ class LongCapture(AveragerProgramV2):
 
     def _body(self, cfg):
         self.pulse(ch=GEN, name="probe", t=0.0)
-        # One trigger instruction starts the normal readout, the DDR4 buffer and the MR buffer together
+        # One trigger starts the normal readout, the DDR4 buffer, and the MR buffer together
         self.trigger(ros=[RO], t=0.4, ddr4=True, mr=True)
 
 

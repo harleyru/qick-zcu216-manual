@@ -2,11 +2,11 @@ import numpy as np
 from qick.asm_v2 import AveragerProgramV2
 
 GEN, MARK, F = 5, 13, 2870.0       # RF out 1, DC out 1 (scope trigger), carrier in MHz
-N = 16 * 24                         # envelope length: 24 cycles of 599.04 MHz = 384 DAC samples = 40.06 ns
+N = 16 * 24                         # envelope is 24 cycles of 599.04 MHz = 384 DAC samples = 40.06 ns
 
 
 def edges(kind, t_edge_ns, fs):
-    """Flat-top envelope with t_edge_ns at each end: kind = "lin" (linear ramp) or "cos" (raised cosine)."""
+    """Flat-top envelope with t_edge_ns at each end. kind is "lin" (linear ramp) or "cos" (raised cosine)."""
     k = np.arange(N) / fs * 1e3                        # sample times, ns
     T = N / fs * 1e3
     x = np.clip(np.minimum(k, T - k) / t_edge_ns, 0, 1)
@@ -27,11 +27,11 @@ class EnvelopeCompare(AveragerProgramV2):
         vmax = self.get_maxv(GEN)
         shapes = {"rect": np.ones(N), "lin2": edges("lin", 2.0, fs), "cos2": edges("cos", 2.0, fs),
                   "cos5": edges("cos", 5.0, fs), "gauss": gauss(N / fs * 1e3 / 6, fs)}
-        for name, env in shapes.items():               # each envelope is one custom waveform, same peak
+        for name, env in shapes.items():               # each envelope is a custom waveform, same peak
             self.add_envelope(ch=GEN, name=name, idata=vmax * env, qdata=np.zeros(N))
             self.add_pulse(ch=GEN, name=name, style="arb", envelope=name, freq=F, phase=0.0, gain=cfg["gain"])
         self.add_pulse(ch=GEN, name="const", style="const", freq=F, phase=0.0, gain=cfg["gain"],
-                       length=N / fs)                  # reference: a const pulse of the same gain and length
+                       length=N / fs)                  # reference const pulse with the same gain and length
         self.add_pulse(ch=MARK, name="mark", style="const", freq=0.0, phase=0.0, gain=0.8, length=0.5)
         self.names = list(shapes) + ["const"]
 

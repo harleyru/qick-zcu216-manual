@@ -5,8 +5,8 @@ from sphinx.search import languages
 from sphinx.search.en import SearchEnglish
 
 project = "QICK ZCU216 使用手册"
-author = ""
-copyright = "2026"
+author = "Shihao Ru"
+copyright = "2026, Shihao Ru, Weibo Gao group, Nanyang Technological University. Text: CC BY 4.0; code: MIT"
 version = "palign_c"
 release = "2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c"
 language = "zh_CN"

@@ -63,3 +63,17 @@ the index is built from pairs of adjacent Chinese characters, and queries are sp
 - Run `check_examples.py` and confirm that all examples still compile.
 - After changing code given to readers, or after a firmware change: run that code on the device and update "Specifications" from the results.
 - After a firmware change, regenerate `helpers/zcu216_soccfg.json` first; the procedure is in the manual's "Firmware and maintenance" chapter.
+
+## Author and license
+
+Author: Shihao Ru, group of Prof. Weibo Gao, Nanyang Technological University (NTU), Singapore.
+
+- The text and figures of the manual (the chapters in `source/` and `source_en/`, the READMEs and `notes/`) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see [LICENSE-docs](LICENSE-docs).
+- The code (`examples/`, `examples_en/`, `helpers/`, `tools/`, `check_examples.py`, and the Sphinx configuration, templates and style sheets) is licensed under the MIT License; see [LICENSE](LICENSE).
+
+## Disclaimer
+
+- The manual is provided "as is", without warranty of any kind. The specifications are typical values measured on one instrument, not guaranteed values.
+- The applicable firmware is a custom build based on QICK; it is not part of the official QICK releases.
+- The manual has no data for the maximum input level of RF In and DC In. Before you connect external devices, consult the hardware documentation of the RF board and start with high attenuation.
+- QICK, ZCU216, AMD, Xilinx, Read the Docs and other names belong to their respective owners; this manual is not affiliated with or endorsed by these organizations.

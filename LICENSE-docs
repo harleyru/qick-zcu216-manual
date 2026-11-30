@@ -1,0 +1,17 @@
+Copyright (c) 2026 Shihao Ru, Weibo Gao group, Nanyang Technological University
+
+The text and figures of the QICK ZCU216 User Manual — the chapters in source/ and source_en/ (*.md, including
+the figures drawn in them), README.md, README_zh.md and notes/ — are licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0).
+
+You may share and adapt this material for any purpose, including commercially, as long as you give
+appropriate credit, provide a link to the license, and indicate if changes were made.
+
+License summary:   https://creativecommons.org/licenses/by/4.0/
+Full legal code:   https://creativecommons.org/licenses/by/4.0/legalcode
+
+Suggested credit:
+    "QICK ZCU216 User Manual" by Shihao Ru, Weibo Gao group, Nanyang Technological University,
+    https://github.com/harleyru/qick-zcu216-manual, licensed under CC BY 4.0.
+
+The code in this repository is licensed under the MIT License; see LICENSE.

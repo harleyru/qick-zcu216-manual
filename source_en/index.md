@@ -19,3 +19,13 @@ troubleshooting
 helpers
 changelog
 ```
+
+(about)=
+## About this manual
+
+Author: Shihao Ru, group of Prof. Weibo Gao, Nanyang Technological University (NTU), Singapore.
+
+- **License**: the text and figures of the manual are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); give credit when you share, translate or adapt them. The example programs and helper modules are licensed under the MIT License.
+- **Applicable firmware**: the firmware named above is a custom build based on QICK; it is not part of the official QICK releases.
+- **Disclaimer**: this manual is provided "as is", without warranty of any kind, express or implied. The specifications are typical values measured on one instrument, not guaranteed values; results can differ with another instrument, firmware or wiring. Before you connect external devices, check the levels as described in [Chassis and ports](#ports). The author accepts no liability for damage to equipment, loss of data or other consequences of using this manual.
+- **Trademarks**: QICK, ZCU216, AMD, Xilinx, Read the Docs and other names belong to their respective owners. This manual is not affiliated with or endorsed by these organizations.

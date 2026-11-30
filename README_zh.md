@@ -63,3 +63,17 @@ Sphinx 自带的中文搜索需要 jieba 分词库，而且它生成的脚本在
 - 运行 `check_examples.py`，确认全部示例仍然能编译。
 - 改了给读者的代码，或固件换了之后：在设备上把这些代码实际运行一遍，按结果更新"技术指标"。
 - 固件换了之后先重新生成 `helpers/zcu216_soccfg.json`，方法见手册的"固件与维护"。
+
+## 作者与授权
+
+作者：Shihao Ru，新加坡南洋理工大学（NTU）Weibo Gao 教授课题组。
+
+- 手册正文和插图（`source/`、`source_en/` 里的各章，README 和 `notes/`）按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权，见 [LICENSE-docs](LICENSE-docs)。
+- 代码（`examples/`、`examples_en/`、`helpers/`、`tools/`、`check_examples.py`，以及 Sphinx 的配置、模板和样式表）按 MIT 许可证授权，见 [LICENSE](LICENSE)。
+
+## 免责声明
+
+- 手册按"现状"提供，不作任何担保。技术指标是在一台设备上测得的典型值，不是保证值。
+- 适用固件是基于 QICK 自行构建的版本，不属于 QICK 官方发布。
+- 手册没有 RF In 和 DC In 最大输入电平的数据。接外部器件前先查 RF 板的硬件文档，并从大衰减开始。
+- QICK、ZCU216、AMD、Xilinx、Read the Docs 等名称属于各自的所有者；本手册与这些机构没有关联，也没有经过它们的认可。

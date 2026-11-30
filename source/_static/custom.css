@@ -44,3 +44,4 @@ figure.blockfig figcaption { font-size: 90%; color: #555; margin-top: 8px; }
 .lang-switch a.lang-link:hover { background: #2980b9; color: #fff; }
 @media screen and (max-width: 768px) { .wy-breadcrumbs li.wy-breadcrumbs-aside.lang-switch { top: 8px; right: 8px; } }
 @media print { .lang-switch { display: none !important; } }
+figure.blockfig img { display: block; width: 100%; max-width: 900px; height: auto; }

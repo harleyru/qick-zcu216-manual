@@ -14,4 +14,6 @@ Suggested credit:
     "QICK ZCU216 User Manual" by Shihao Ru, Weibo Gao group, Nanyang Technological University,
     https://github.com/harleyru/qick-zcu216-manual, licensed under CC BY 4.0.
 
-The code in this repository is licensed under the MIT License; see LICENSE.
+The code in this repository is licensed under the MIT License (see LICENSE): examples/, examples_en/, helpers/,
+tools/, check_examples.py, and the Sphinx configuration, templates and style sheets in source/ and source_en/
+(conf.py, _templates/, _static/).

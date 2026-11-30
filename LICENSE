@@ -2,11 +2,6 @@ MIT License
 
 Copyright (c) 2026 Shihao Ru, Weibo Gao group, Nanyang Technological University
 
-This license applies to the code in this repository: examples/, examples_en/, helpers/, tools/,
-check_examples.py, and the Sphinx configuration, templates and style sheets in source/ and source_en/
-(conf.py, _templates/, _static/). The text and figures of the manual are licensed separately under
-CC BY 4.0; see LICENSE-docs.
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

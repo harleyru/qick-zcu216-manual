@@ -7,6 +7,8 @@ This page is for the person who manages the instrument: what the firmware contai
 
 Firmware name: `2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c`. The build time printed by `print(soccfg)` is `Fri Nov 27 21:43:34 2026`.
 
+This firmware is not part of the official QICK releases. To obtain it, contact Shihao Ru (shihao.ru@ntu.edu.sg).
+
 It is based on the official QICK standard firmware for ZCU216 + RF board v2 (`2025-08-16_216_tprocv2r26_rfbv2_standard`), with three changes:
 
 | Change | Official firmware | This firmware | Effect on use |

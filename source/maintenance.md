@@ -7,6 +7,8 @@
 
 固件名：`2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c`。`print(soccfg)` 输出的构建时间是 `Fri Nov 27 21:43:34 2026`。
 
+这个固件不在 QICK 官方发布里。需要的话请联系 Shihao Ru（shihao.ru@ntu.edu.sg）获取。
+
 它以 QICK 官方的 ZCU216 + RF 板 v2 标准固件（`2025-08-16_216_tprocv2r26_rfbv2_standard`）为基础，改了三处：
 
 | 改动 | 官方固件 | 本固件 | 对使用的影响 |

@@ -74,6 +74,6 @@ Author: Shihao Ru, group of Prof. Weibo Gao, Nanyang Technological University (N
 ## Disclaimer
 
 - The manual is provided "as is", without warranty of any kind. The specifications are typical values measured on one instrument, not guaranteed values.
-- The applicable firmware is a custom build based on QICK; it is not part of the official QICK releases.
+- The applicable firmware is a custom build based on QICK; it is not part of the official QICK releases. To obtain it, contact Shihao Ru (shihao.ru@ntu.edu.sg).
 - The manual has no data for the maximum input level of RF In and DC In. Before you connect external devices, consult the hardware documentation of the RF board and start with high attenuation.
 - QICK, ZCU216, AMD, Xilinx, Read the Docs and other names belong to their respective owners; this manual is not affiliated with or endorsed by these organizations.

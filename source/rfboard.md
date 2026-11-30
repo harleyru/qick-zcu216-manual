@@ -28,7 +28,7 @@ att1, att2 = soc.rfb_set_gen_rf(5, 20.0, 10.0)    # gen 5：第一级 20 dB，�
 :::{admonition} 检查返回值
 :class: warning
 
-衰减器决定了输出到实验的功率。衰减值按 0.25 dB 的步进取。设置后检查返回的两个值是否等于设定值，不相等时不要继续播放脉冲。
+衰减器决定了输出到实验的功率。衰减值按 0.25 dB 的步进取整。设置后检查返回的两个值是否等于设定值，不相等时不要继续播放脉冲。
 :::
 
 (rfboard-in-att)=
@@ -43,7 +43,7 @@ soc.rfb_set_ro_rf(0, 20.0)             # readout 0 的输入衰减 20 dB
 另有 RFSoC 芯片内部的 ADC 步进衰减器 <span class="st lib">试验性</span>：
 
 ```python
-soc.rfb_set_rfadc_attenuator(4, 10)    # ADC 口 4（RF in 0），0–27 dB，步进 1 dB
+soc.rfb_set_rfadc_attenuator(4, 10)    # ADC 端口 4（RF in 0），0–27 dB，步进 1 dB
 ```
 
 (rfboard-dc)=
@@ -100,7 +100,7 @@ v = soc.rfb_set_bias(0, 1.5)           # 第 0 路设为 1.5 V，返回实际值
 soc.rfb_get_bias(0)                    # 读回第 0 路的电压
 ```
 
-`soc.rfb_disable_bias()` 把 8 路一起关断，`soc.rfb_enable_bias()` 一起打开。它们影响所有 8 路，其他路接着负载时不要随手调用。
+`soc.rfb_disable_bias()` 把 8 路一起关断，`soc.rfb_enable_bias()` 一起打开。它们影响所有 8 路，其他路接有负载时不要随意调用。
 
 qick-server 启动时 8 路都被打开并设为 0 V。本手册不给出偏置输出的噪声和负载能力。
 
@@ -109,20 +109,20 @@ qick-server 启动时 8 路都被打开并设为 0 V。本手册不给出偏置�
 
 <span class="st lib">试验性</span>
 
-上面的方法按发生器或读出编号寻址。还有一组按 RF 板的硬件端口编号寻址的方法。硬件端口编号不是面板上的标签，也不是发生器或读出编号：例如面板上的 RF in 0 是 ADC 口 4。`print(soccfg)` 的输出里列出了每个发生器和读出通道所在的端口。通常用按通道编号的方法就够了。
+上面的方法按发生器或读出编号寻址。还有一组按射频板的硬件端口编号寻址的方法。硬件端口编号不是面板上的标签，也不是发生器或读出编号：例如面板上的 RF in 0 是 ADC 端口 4。`print(soccfg)` 的输出里列出了每个发生器和读出通道所在的端口。通常用按通道编号的方法就够了。
 
 | 按通道编号 | 按硬件端口编号 | 端口编号范围 |
 |---|---|---|
-| `rfb_set_gen_rf(gen_ch, att1, att2)` | `rfb_set_dac_rf(dac_port, att1, att2)` | DAC 口 0–15 |
-| `rfb_set_gen_dc(gen_ch)` | `rfb_set_dac_dc(dac_port)` | DAC 口 0–15 |
-| `rfb_set_gen_filter(gen_ch, ...)` | `rfb_set_dac_filter(dac_port, ...)` | DAC 口 0–15 |
-| `rfb_set_ro_rf(ro_ch, att)` | `rfb_set_adc_rf(adc_port, att)` | ADC 口 0–7 |
-| `rfb_set_ro_dc(ro_ch, gain)` | `rfb_set_adc_dc(adc_port, gain)` | ADC 口 0–7 |
-| `rfb_set_ro_filter(ro_ch, ...)` | `rfb_set_adc_filter(adc_port, ...)` | ADC 口 0–7 |
+| `rfb_set_gen_rf(gen_ch, att1, att2)` | `rfb_set_dac_rf(dac_port, att1, att2)` | DAC 端口 0–15 |
+| `rfb_set_gen_dc(gen_ch)` | `rfb_set_dac_dc(dac_port)` | DAC 端口 0–15 |
+| `rfb_set_gen_filter(gen_ch, ...)` | `rfb_set_dac_filter(dac_port, ...)` | DAC 端口 0–15 |
+| `rfb_set_ro_rf(ro_ch, att)` | `rfb_set_adc_rf(adc_port, att)` | ADC 端口 0–7 |
+| `rfb_set_ro_dc(ro_ch, gain)` | `rfb_set_adc_dc(adc_port, gain)` | ADC 端口 0–7 |
+| `rfb_set_ro_filter(ro_ch, ...)` | `rfb_set_adc_filter(adc_port, ...)` | ADC 端口 0–7 |
 
 对一个没有对应子卡、或子卡类型不对的通道调用这些方法会报错。
 
 (rfboard-interrupts)=
 ## ADC 过载检查
 
-每轮采集开始前，库会检查 ADC 是否已经报告过载等中断。如果有，`acquire` 会抛出 `ADCInterruptError`。原因通常是输入信号太大，确认之后：先加大输入衰减或降低 DC In 增益。
+每轮采集开始前，库会检查 ADC 是否已经报告过载等中断。如果有，`acquire` 会抛出 `ADCInterruptError`。原因通常是输入信号过大。确认之后，先加大输入衰减或降低 DC In 增益。

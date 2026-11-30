@@ -7,7 +7,7 @@
 | DDR4 | 读出通道抽取后的 I/Q | 307.2 MS/s（readout 0、10） | 1 073 741 824 点（3.495 s） | 所有读出 |
 | MR | 读出通道抽取前的 I/Q | 2457.6 MS/s | 8192 点（3.333 µs） | readout 0、1、10 |
 
-两者都在一条 `trigger` 指令里启动：
+两者都在一条 `trigger` 指令里启动。
 
 示例用射频回环线（RF out 0 经衰减器到 RF in 0），运行前按[快速开始](#quickstart-readout)设好 gen 4 和 readout 0 的衰减。
 
@@ -27,7 +27,7 @@ iq = soc.get_ddr4(nt)                           # (点数, 2) int16
 t = prog.get_time_axis_ddr4(0, iq)              # µs
 ```
 
-- 一次"传输"是 128 个点。`nt` 次传输记录 `128 × nt` 个点，库去掉开头的无效点后返回。
+- 一次“传输”是 128 个点。`nt` 次传输记录 `128 × nt` 个点，库去掉开头的无效点后返回。
 - 第一次触发开始记录，之后的触发不起作用。要再记一次就重新 `arm_ddr4`。
 - 同一时间只能接一个读出通道。
 - `nt` 超过容量会报错，除非给 `force_overwrite=True`（循环覆盖）。
@@ -55,10 +55,10 @@ MR 缓冲记录的是读出通道**下变频之后、抽取之前**的信号，�
 (buffers-choose)=
 ## 怎么选
 
-| 要看的东西 | 用什么 |
+| 要看的内容 | 用什么 |
 |---|---|
 | 一个窗口内的平均 IQ，重复很多发 | `acquire`（[积分读出](#readouts-accumulated)） |
 | 13 µs 以内的波形 | `acquire_decimated`（[时间波形](#readouts-decimated)） |
 | 更长的连续记录，最长 3.5 s | DDR4 |
-| 3 µs 以内、0.4 ns 分辨的细节 | MR |
+| 3 µs 以内、0.4 ns 分辨率的细节 | MR |
 | 脉冲个数 | [边沿计数](#counting-edge) |

@@ -14,13 +14,13 @@
 :::{admonition} 接探测器之前先确认电平
 :class: danger
 
-本手册没有 DC In 最大允许输入电平的数据。接之前查 RF 板的硬件文档，按探测器在实际负载下的脉冲峰值（包括过冲）核对，必要时加衰减。手册的例子用的是 0.19 V 的脉冲，这不是输入上限。
+本手册没有 DC In 最大允许输入电平的数据。接之前查射频板的硬件文档，按探测器在实际负载下的脉冲峰值（包括过冲）核对，必要时加衰减。手册的例子用的是 0.19 V 的脉冲，这不是输入上限。
 :::
 
 (tutorial-counting-look)=
 ## 第一步：看脉冲，定阈值
 
-先用波形模式看探测器的脉冲有多高、多宽，基线噪声多大。下面的程序只开一个 10 µs 的窗口，不发脉冲：接着探测器时，多取几次，直到波形里有一个完整的脉冲和一段没有脉冲的基线。没有捕到脉冲的波形不能用来定阈值。用回环线测试时，改用[边沿计数的示例](#counting-edge)，它自己发测试脉冲。
+先用波形模式看探测器的脉冲有多高、多宽，基线噪声多大。下面的程序只开一个 10 µs 的窗口，不发脉冲。接上探测器后多取几次，直到波形里有一个完整的脉冲和一段没有脉冲的基线。没有捕到脉冲的波形不能用来定阈值。用回环线测试时，改用[边沿计数的示例](#counting-edge)，它自己发测试脉冲。
 
 ```{literalinclude} ../examples/look.py
 :language: python
@@ -61,7 +61,7 @@ trace = prog.acquire_decimated(soc, rounds=1, progress=False)[0][:, 0]     # I �
 
 ```python
 import numpy as np
-from readback import read_accumulated         # 手册的辅助模块，见"安装与连接"
+from readback import read_accumulated         # 手册的辅助模块，见“安装与连接”
 
 REPS = 4000                                   # 和构造程序时的 reps 相同
 total = np.zeros(2, dtype=np.int64)
@@ -77,15 +77,15 @@ contrast = (signal - reference) / (signal + reference)     # 两个窗口都没�
 :::{admonition} 不要用 acquire 的返回值做计数
 :class: warning
 
-`acquire` 自己返回的数据里约每 800 个值有一个被相邻的值顶替。每次重复有两个窗口时，被顶替的值来自另一个窗口，信号和参考会互相混入。`read_accumulated` 没有这个问题。原因见[取每一发的数据](#acquire-raw)。
+`acquire` 自己返回的数据里约每 800 个值有一个被相邻的值替换。每次重复有两个窗口时，替换进来的值来自另一个窗口，信号和参考会互相混入。`read_accumulated` 没有这个问题。原因见[取每一发的数据](#acquire-raw)。
 :::
 
-**速度**：本例每次重复 32 µs，一百万次重复的序列运行时间是 32 s，另加每轮取数的时间。
+**速度**：本例每次重复 32 µs，一百万次重复的序列运行时间是 32 s，另加每轮读取数据的时间。
 
 (tutorial-counting-live)=
 ## 实时看计数率
 
-对光、找样品时需要一条不间断的计数率曲线。用[连续读出](#stream)：窗口一个接一个（相邻窗口之间有 13 ns 不计数），电脑在程序运行期间分批取数。
+对光、找样品时需要一条不间断的计数率曲线。用[连续读出](#stream)：窗口一个接一个（相邻窗口之间有 13 ns 不计数），电脑在程序运行期间分批读取数据。
 
 (tutorial-counting-limits)=
 ## 限制

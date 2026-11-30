@@ -1,6 +1,6 @@
 # API quick reference
 
-This chapter lists the commonly used methods by purpose, for lookup. The full parameter descriptions are in the chapter for each feature. The signatures come from the QICK 0.2.422 source on the PC; the board runs 0.2.381, and the two do not differ in the methods listed here.
+This chapter lists the commonly used methods by purpose for lookup. The full parameter descriptions are in the chapter for each feature. The signatures come from the QICK 0.2.422 source on the PC; the board runs 0.2.381, and the two do not differ in the methods listed here.
 
 (api-connect)=
 ## Connection
@@ -19,7 +19,7 @@ This chapter lists the commonly used methods by purpose, for lookup. The full pa
 | `declare_gen(ch, nqz=1, mixer_freq=None, ro_ch=None)` | Declares a generator. gen 12–15 require `mixer_freq` |
 | `declare_readout(ch, length, freq=None, phase=0, sel="product", gen_ch=None, edge_counting=False, high_threshold=0, low_threshold=0)` | Declares a readout. For the dynamic readouts (0, 10), give `length` at declaration and set the frequency separately with a readout configuration; when readout 10 does edge counting, also give the counting parameters |
 | `add_readoutconfig(ch, name, freq, phase=0, gen_ch=None, phrst=0, outsel="product")` | Defines a configuration for a dynamic readout |
-| `add_loop(name, count)` | Declares one level of sweep loop (`AveragerProgramV2`) |
+| `add_loop(name, count)` | Declares one sweep loop level (`AveragerProgramV2`) |
 
 (api-pulses)=
 ## Program: pulses and envelopes
@@ -121,9 +121,9 @@ Below are the methods exposed by qick-server that you use directly, grouped by p
 | `start_tproc()` / `stop_tproc()` | Start / stop |
 | `tproc.reset()` | Resets the processor (call it before starting) |
 | `start_src("internal" or "external")` | Start source <span class="st lib">Experimental</span> |
-| `get_tproc_counter(addr)` / `clear_tproc_counter(addr)` | Number of completed shots; clear to zero (also resets the processor) |
+| `get_tproc_counter(addr)` / `clear_tproc_counter(addr)` | Returns the number of completed shots / clears it to zero (also resets the processor) |
 | `load_bin_program(binprog)` / `load_mem(data, mem_sel="dmem", addr=0)` / `read_mem(length, mem_sel="dmem", addr=0)` / `reload_mem()` | Program and memory. Usually `acquire` and `config_all` call these for you |
-| `reset_gens()` | All generators play one zero-amplitude pulse |
+| `reset_gens()` | Plays a zero-amplitude pulse on all generators |
 
 ### Readout buffers
 

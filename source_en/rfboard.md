@@ -12,7 +12,7 @@ Initial state after a restart:
 | Filters | Not set by qick-server. Set them explicitly once when you need a defined state |
 | Bias voltages | 8 channels on, 0 V |
 
-So at the start of every experiment, set every channel that you use explicitly. Do not rely on the state left from the last time.
+At the start of every experiment, explicitly set every channel that you use. Do not rely on the state left from the previous run.
 
 (rfboard-out-att)=
 ## Output attenuators
@@ -28,7 +28,7 @@ att1, att2 = soc.rfb_set_gen_rf(5, 20.0, 10.0)    # gen 5: first stage 20 dB, se
 :::{admonition} Check the return values
 :class: warning
 
-The attenuators determine the power delivered to the experiment. Attenuation settings are quantized in 0.25 dB steps. After you set them, check that the two returned values equal the values you set. If they do not, do not go on to play pulses.
+The attenuators determine the power delivered to the experiment. Attenuation settings are quantized in 0.25 dB steps. After you set them, check that the two returned values equal the values you set. If they do not, do not play pulses.
 :::
 
 (rfboard-in-att)=
@@ -54,9 +54,9 @@ soc.rfb_set_gen_dc(13)                 # turn on the DC output path of gen 13
 gain = soc.rfb_set_ro_dc(10, 0.0)      # input gain of readout 10, −6 to +26 dB, step 1 dB
 ```
 
-- The DC Out signal path can be enabled or disabled, but has no adjustable parameters.
+- DC Out has only a path switch and no adjustable parameters.
 - The variable-gain amplifier of DC In is off after qick-server restarts. It turns on only at the first call to `rfb_set_ro_dc`.
-- The actual gain of the gain settings other than 0 dB has not been checked.
+- The actual gain for settings other than 0 dB has not been verified.
 
 (rfboard-filter)=
 ## Filters
@@ -84,7 +84,7 @@ The cutoff frequency must fall within one of the bands of the filter chip. Other
 | Low-pass | 2.05–3.85, 3.35–7.25, 7.00–13.00, 12.55–18.85 |
 | High-pass | 1.75–3.55, 3.40–7.25, 6.60–12.60, 12.50–19.90 |
 
-Each band has 16 settings. So near 2.87 GHz you can set a low-pass (for example 3.2 GHz) or a high-pass (for example 2.0 GHz), but both edges of a band-pass must fall within their respective bands.
+Each band has 16 settings. Near 2.87 GHz, you can therefore set a low-pass filter (for example, 3.2 GHz) or a high-pass filter (for example, 2.0 GHz), but both edges of a band-pass filter must fall within their respective bands.
 
 (rfboard-bias)=
 ## Bias voltages
@@ -100,7 +100,7 @@ v = soc.rfb_set_bias(0, 1.5)           # set channel 0 to 1.5 V, returns the act
 soc.rfb_get_bias(0)                    # read back the voltage of channel 0
 ```
 
-`soc.rfb_disable_bias()` turns all 8 channels off together, and `soc.rfb_enable_bias()` turns them on together. They affect all 8 channels. Do not call them casually while other channels have loads connected.
+`soc.rfb_disable_bias()` turns all 8 channels off together, and `soc.rfb_enable_bias()` turns them on together. They affect all 8 channels. Do not call them while other channels have loads connected.
 
 When qick-server starts, all 8 channels are turned on and set to 0 V. This manual does not give the noise or the load capability of the bias outputs.
 
@@ -109,7 +109,7 @@ When qick-server starts, all 8 channels are turned on and set to 0 V. This manua
 
 <span class="st lib">Experimental</span>
 
-The methods above identify channels by generator or readout number. There is another set of methods that address by the hardware port number of the RF board. The hardware port number is not the label on the panel, and not the generator or readout number: for example, RF in 0 on the panel is ADC port 4. The output of `print(soccfg)` lists the port of every generator and readout channel. The methods that use channel numbers are usually enough.
+The methods above identify channels by generator or readout number. There is another set of methods that address channels by the hardware port number of the RF board. The hardware port number is not the label on the panel, and not the generator or readout number: for example, RF in 0 on the panel is ADC port 4. The output of `print(soccfg)` lists the port of every generator and readout channel. The methods that use channel numbers are usually enough.
 
 | By channel number | By hardware port number | Port number range |
 |---|---|---|

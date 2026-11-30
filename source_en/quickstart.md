@@ -5,7 +5,7 @@ Four steps: send a pulse and see it on an oscilloscope; read back a signal; look
 (quickstart-pulse)=
 ## Step 1: Send a pulse
 
-**Wiring**: Connect RF out 1 to oscilloscope CH1 and DC out 1 to CH2, with both oscilloscope inputs set to 50 Ω. The synchronization pulse on digital pin 0 is available at the panel's SPARE0 connector (1.8 V logic); you can leave it unconnected if you do not observe it.
+**Wiring**: Connect RF out 1 to oscilloscope CH1 and DC out 1 to CH2, with both oscilloscope inputs set to 50 Ω. The synchronization pulse on digital pin 0 is available at the panel's SPARE0 connector (1.8 V logic); you can leave it unconnected if you do not need to observe it.
 
 The program below sends a 100 ns pulse at 2.87 GHz on RF out 1, a 3 µs level on DC out 1 and a sync pulse on digital pin 0, and repeats 1000 times.
 
@@ -22,7 +22,7 @@ The example files in the manual all assume that `soccfg` already exists, and the
 exec(open("examples_en/pulse_const.py", encoding="utf-8").read())      # replace the path with the location of your examples directory
 ```
 
-Before enabling the outputs, set the RF attenuators and open the DC path, then run:
+Before enabling the outputs, set the RF attenuators and open the DC path, and then run:
 
 ```python
 soc.rfb_set_gen_rf(5, 20.0, 10.0)      # the two attenuator stages of gen 5: 20 dB + 10 dB
@@ -37,7 +37,7 @@ prog.run_rounds(soc, progress=False)   # returns after playing 1000 times
 
 **Wiring**: First [turn off the outputs](#quickstart-stop), then connect RF out 0 to RF in 0 through a 15 dB attenuator. 15 dB is the configuration of this example, not a safety threshold: before you connect another signal source, read [Confirm the level before you connect a signal source](#hardware-cards).
 
-The program sends a 2 µs pulse on RF out 0 (gen 4) and opens a 1 µs integration window in the middle of the pulse. The signal takes 0.44 µs from output to arrival back at the readout channel (the loop latency). The window opens 0.5 µs after the signal arrives, so the trigger is written at `t = 0.44 + 0.5`. After you change the cable or connect a device, measure the loop latency again.
+The program sends a 2 µs pulse on RF out 0 (gen 4) and opens a 1 µs integration window in the middle of the pulse. The signal takes 0.44 µs to travel from the output back to the readout channel (the loop latency). The window opens 0.5 µs after the signal arrives, so the trigger is at `t = 0.44 + 0.5`. After you change the cable or connect a device, measure the loop latency again.
 
 ```{literalinclude} ../examples_en/readout_loopback.py
 :language: python
@@ -79,7 +79,7 @@ print(len(t), (t[1] - t[0]) * 1e3, amp.mean(), amp.std())         # number of po
 (quickstart-stop)=
 ## Step 4: Turn off the outputs
 
-After a program finishes playing, the generators return to zero output by themselves (except a pulse in periodic mode, which keeps playing). After you finish an experiment, or if the program is running in an infinite loop or an error occurs partway through, finish with the three steps below:
+After a program finishes playing, the generators return to zero output automatically (except a pulse in periodic mode, which keeps playing). After you finish an experiment, or if the program is running in an infinite loop or an error occurs partway through, finish with the three steps below:
 
 ```python
 soc.stop_tproc()                       # stop the processor

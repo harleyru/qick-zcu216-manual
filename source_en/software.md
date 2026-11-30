@@ -33,28 +33,28 @@ The PC can only call the methods that qick-server exposes (see [API quick refere
 2. The time reference moves later by `initial_delay`
 3. Enter the loop levels: `reps` is the outermost by default, the loops added with `add_loop` are inside it, and, among the loops added with `add_loop`, the first one added is outermost (see [Parameter sweeps](#tproc-sweeps))
 4. `_body`
-5. Wait for the last readout window to end (`final_wait`), then move the time reference later by `final_delay`
+5. Wait for the last readout window to end (`final_wait`), and then move the time reference later by `final_delay`
 6. Increment the counter and go back to step 3
 
-Two words are used throughout this manual: one execution of `_body` is a **shot**, and one run of the whole program from start to end is a **round**. `reps` is the number of shots repeated at each sweep point (without a sweep it is the number of shots in one round), and `rounds` is the number of rounds, see [The difference between reps and rounds](#acquire-reps).
+Two words are used throughout this manual: one execution of `_body` is a **shot**, and one run of the whole program from start to end is a **round**. `reps` is the number of shots repeated at each sweep point (without a sweep it is the number of shots in one round), and `rounds` is the number of rounds; see [The difference between reps and rounds](#acquire-reps).
 
 (concepts-time)=
 ## How time is counted
 
-In the parameters of pulses, timing and readout configurations, the unit of time is **microseconds**, of frequency **MHz** and of phase **degrees**; gain is a normalized value from **−1 to 1**. Quantities given as a number of cycles or samples are marked separately.
+For pulse, timing and readout configuration parameters, time is in **microseconds**, frequency is in **MHz** and phase is in **degrees**; gain is a normalized value from **−1 to 1**. Quantities given as a number of cycles or samples are marked separately.
 
 The processor has two times:
 
-- **Time reference**: the `t` in `pulse` and `trigger` is relative to it. `delay(t)` pushes it later.
-- **Execution time**: the instruction that the processor has actually reached. The processor puts timestamped commands into a queue in advance, and the scheduler sends them out when their time comes, so the execution time is usually ahead of the time reference.
+- **Time reference**: the `t` in `pulse` and `trigger` is relative to it. `delay(t)` moves it later.
+- **Execution time**: the moment at which the processor actually executes an instruction. The processor puts timestamped commands into a queue in advance, and the scheduler sends them out when their time comes, so the execution time is usually ahead of the time reference.
 
 Two rules follow from this:
 
 - **Write commands in time order.** The processor executes the instructions one by one. If a window trigger is written after 200 pulse instructions, the window of the first shot opens about 1.8 µs late.
-- **`wait` and `delay` are different.** `wait(t)` stops the processor until the time reaches `t`; `delay(t)` only moves the time reference, and the processor does not stop. To read a readout result and then make a decision, you must `wait` first, see [Branch on a readout result](#tproc-feedback).
+- **`wait` and `delay` are different.** `wait(t)` stops the processor until time reaches `t`; `delay(t)` only moves the time reference, and the processor does not stop. To read a readout result and then make a decision, you must `wait` first; see [Branch on a readout result](#tproc-feedback).
 
 (concepts-quantization)=
-## Times and lengths are all rounded
+## Times and lengths are rounded
 
 | Quantity | Rounded to | Grid |
 |---|---|---|
@@ -63,12 +63,12 @@ Two rules follow from this:
 | Length of DC pulses (gen 12–15) | Generator clock 430.08 MHz | 2.325 ns |
 | Readout window length | Readout clock 307.2 MHz | 3.255 ns |
 
-The library rounds automatically and raises no error. To know the actual value exactly, convert with `soccfg.us2cycles()` and `soccfg.cycles2us()`, or write the times directly as an integer number of cycles, as the examples do. For more, see [Clocks and time quantization](#clocks).
+The library rounds values automatically and raises no error. To know the actual value exactly, convert with `soccfg.us2cycles()` and `soccfg.cycles2us()`, or write the times directly as an integer number of cycles, as the examples do. For more, see [Clocks and time quantization](#clocks).
 
 (concepts-phase)=
 ## Frequency and phase
 
 - Inside the generator there is a digital oscillator (DDS) that runs continuously. The `phase` of each pulse is added to the current phase of this oscillator. This is the "rotating frame" convention: for two pulses at the same frequency, with no oscillator reset between them, the phase difference in the rotating frame is the difference of their `phase` values; seen on an oscilloscope, the phase difference of the actual carrier also includes 360° × frequency (MHz) × time interval (µs).
 - The readout channel also has its own oscillator. It down-converts the input signal to zero frequency.
-- The frequencies on both sides must be integer multiples of their own frequency steps to stay coherent over a long time. Give `ro_ch=` when you define the pulse and `gen_ch=` when you define the readout configuration, and the library rounds both sides to a common grid.
-- After the program is loaded again, the phase of the oscillator does not return to the same value by itself. When you need a repeatable phase, see [Phase repeatability](#phase).
+- The frequencies on both sides must be integer multiples of their own frequency steps to stay coherent over a long time. Specify `ro_ch=` when you define the pulse and `gen_ch=` when you define the readout configuration, and the library rounds both sides to a common grid.
+- Reloading the program does not automatically return the oscillator phase to the same value. When you need a repeatable phase, see [Phase repeatability](#phase).

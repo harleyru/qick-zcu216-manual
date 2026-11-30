@@ -7,7 +7,7 @@ The ordinary decimated buffer holds only 4096 samples, which is 13.3 µs at the 
 | DDR4 | I/Q of a readout channel after decimation | 307.2 MS/s (readout 0, 10) | 1 073 741 824 samples (3.495 s) | All readouts |
 | MR | I/Q of a readout channel before decimation | 2457.6 MS/s | 8192 samples (3.333 µs) | readout 0, 1, 10 |
 
-Both are started in a single `trigger` instruction:
+Both are started in a single `trigger` instruction.
 
 The example uses the RF loopback cable (RF out 0 through an attenuator to RF in 0). Before you run it, set the attenuation of gen 4 and readout 0 as in [Quick start](#quickstart-readout).
 
@@ -30,7 +30,7 @@ t = prog.get_time_axis_ddr4(0, iq)              # µs
 - One "transfer" is 128 samples. `nt` transfers record `128 × nt` samples; the library removes the invalid samples at the start and returns the rest.
 - The first trigger starts recording; later triggers have no effect. To record again, call `arm_ddr4` again.
 - Only one readout channel can be connected at a time.
-- An `nt` beyond the capacity raises an error, unless you give `force_overwrite=True` (circular overwrite).
+- Setting `nt` above the capacity raises an error, unless you pass `force_overwrite=True` (circular overwrite).
 - `soc.clear_ddr4()` zeroes the whole memory. It takes a few seconds and is usually not needed.
 
 For example, `nt = 20` returns 2159 samples (7.02 µs).

@@ -22,8 +22,8 @@ The other modules are the same as in the official firmware: the processor tProc 
 This leads to three differences to keep in mind when you consult the official QICK documentation:
 
 - **There is no multiplexed generator.** Code in the official examples that uses `config_mux_gen` does not work here. In the 9.58 GS/s configuration of this firmware, a full-speed generator and a multiplexed generator cannot be placed on the same daughter card: the 4 DACs of one daughter card share one sampling clock, and the digital mixer path that the multiplexed generator needs supports at most 7.0 GS/s.
-- **The digital pins are only 0–3.** Trigger port 4 is taken by the phase alignment module, and `soccfg` does not list it as an output pin.
-- **The generators of RF Out have no digital mixer.** Do not give `mixer_freq` in `declare_gen`.
+- **Only digital pins 0–3 are available.** Trigger port 4 is taken by the phase-alignment module, and `soccfg` does not list it as an output pin.
+- **The generators of RF Out have no digital mixer.** Do not pass `mixer_freq` to `declare_gen`.
 
 (maintenance-multitone)=
 ## The multi-tone firmware
@@ -34,7 +34,7 @@ It is the firmware above with one more change:
 
 | Change | Firmware above | Multi-tone firmware | Effect on use |
 |---|---|---|---|
-| Full-speed generators without a daughter card (gen 0–3) | No output | Added digitally to the four generators of RF Out; a routing word on the processor's data port selects the output each one is added to | One RF output can carry up to five frequencies at the same time, see [Multi-tone output](#multitone) |
+| Full-speed generators without a daughter card (gen 0–3) | No output | Added digitally to the four generators of RF Out; a routing word on the processor's data port selects the output each one is added to | One RF output can carry up to five frequencies at the same time; see [Multi-tone output](#multitone) |
 
 The other blocks are the same, and so are the channels in `soccfg`. For what differs when you use it (all RF outputs are 10 ns later, among others), see [Differences from the base firmware](#multitone-diff). Install it as described in [Change the firmware](#maintenance-change).
 
@@ -62,11 +62,11 @@ After the restart, do the following in order:
 (maintenance-change)=
 ## Change the firmware
 
-One version of the firmware is a directory; the two files `.bit` and `.hwh` in it must be kept together. The start script of qick-server has a line that specifies the `.bit` file to load.
+Each firmware version is a directory; the `.bit` and `.hwh` files in it must be kept together. The start script of qick-server has a line that specifies the `.bit` file to load.
 
 1. Copy the directory of the new firmware to the board.
-2. Back up the start script, then point the line in it that specifies the firmware to the new `.bit`.
-3. Restart the service and do the steps [after the restart](#maintenance-restart). The alignment shift calibration applies only to firmware with the phase alignment module.
+2. Back up the start script, and then point the line in it that specifies the firmware to the new `.bit`.
+3. Restart the service and do the steps [after the restart](#maintenance-restart). The alignment shift calibration applies only to firmware with the phase-alignment module.
 4. Regenerate the [instrument configuration file](#maintenance-soccfg).
 5. Use the two examples in [Quick start](#quickstart) to confirm that output and readout work. If the channel assignment of the new firmware is different, change the channel numbers in the examples accordingly.
 

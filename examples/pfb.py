@@ -2,7 +2,7 @@ from qick.asm_v2 import AveragerProgramV2
 
 
 class TwoTones(AveragerProgramV2):
-    """两个发生器各发一个音（在外部合路后进 RF in 1），两路滤波器组读出同时读。"""
+    """两个发生器各发一个单音（在外部合路后进 RF in 1），两路滤波器组读出同时读。"""
 
     def _initialize(self, cfg):
         for gen, ro, f in ((4, 2, 2870.0), (6, 3, 2950.0)):

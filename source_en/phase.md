@@ -27,7 +27,7 @@ The phase is not repeatable for three reasons, and each has its own measure:
 | Cause | Measure |
 |---|---|
 | The oscillator of a generator keeps running between programs, so its phase is arbitrary when a new program starts | Reset the phase once at the start of the program |
-| The clocks of the processor and of the RF generators coincide only once every 65.1 ns (28 processor cycles). The moment at which the PC starts the processor is random, so which of the 28 cycles the time zero falls on is random too; the delay with which the phase reset command reaches the generator therefore takes one of 28 values, which differ by up to 4.8 carrier periods at 2.87 GHz | The phase alignment module in the firmware: the program gives it a pulse at the start, and it restarts the processor time at a fixed position in the common period |
+| The clocks of the processor and of the RF generators coincide only once every 65.1 ns (28 processor cycles). The moment at which the PC starts the processor is random, so which of the 28 cycles the time zero falls on is random too; the delay with which the phase reset command reaches the generator therefore takes one of 28 values, which differ by up to 4.8 carrier periods at 2.87 GHz | The phase-alignment module in the firmware: the program gives it a pulse at the start, and it restarts the processor time at a fixed position in the common period |
 | When the processor is stopped and started again, with a probability of about one third all channels shift together by 10, 11 or 21 processor cycles | Reset the processor before starting |
 
 (phase-shift)=
@@ -84,7 +84,7 @@ The preamble does four things. Do not change them when you rewrite it:
 
 - After requesting the alignment, use `wait` (the processor really stops); you cannot use `delay`.
 - The phase reset uses a **zero-amplitude** pulse with `phrst=1`, and all generators are reset at the same moment. No later pulse carries `phrst`: a pulse with `phrst` is not output with the set phase.
-- The oscillator of a readout channel must be reset as well: at the same moment, `send_readoutconfig` a readout configuration with `phrst=1`. List it in the `readouts` parameter and `align()` sends it for you.
+- The oscillator of a readout channel must be reset as well: at the same moment, call `send_readoutconfig` with a readout configuration that has `phrst=1`. List it in the `readouts` parameter and `align()` sends it for you.
 - Reset only once, at the start of the program. Resetting a generator again in the middle of the sequence destroys its coherence with the readout channel.
 
 (phase-start)=

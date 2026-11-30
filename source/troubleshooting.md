@@ -34,7 +34,7 @@
 
 **现象**：`acquire` 取回的逐发数据（`get_raw()`）里，约每 800 个值有一个等于它后面那个值。每发两个窗口时，表现为某一发的两个窗口读数相同。
 
-**原因**：累加缓冲区每一次传输的第 9 个值被下一个值顶替。缓冲区里的数据是对的。
+**原因**：累加缓冲区每一次传输的第 9 个值被下一个值替换。缓冲区里的数据是对的。
 
 **怎么办**：用辅助模块里的 `read_accumulated` 取逐发数据，连续读出用 `AccStream`。两者都绕开了这个缺陷。见[取每一发的数据](#acquire-raw)。
 
@@ -53,14 +53,14 @@
 (trouble-start)=
 ### 启动状态：启动前复位处理器
 
-- **现象**：自己调用 `soc.start_tproc()` 时，约三分之一的启动所有通道一起偏移 10、11 或 21 个处理器周期（23–49 ns）。
+- **现象**：自己调用 `soc.start_tproc()` 时，约三分之一的启动中，所有通道会一起偏移 10、11 或 21 个处理器周期（23–49 ns）。
 - **怎么办**：每次 `soc.start_tproc()` 之前调用 `soc.tproc.reset()`。只在停止和启动之间等一会儿没有用。`acquire`、`acquire_decimated` 和 `run_rounds` 已经包含复位。
 
 (trouble-phrst)=
 ### 相位复位：单独用一个零幅度脉冲
 
 - **现象**：`phrst=1` 的脉冲不按设定的 `phase` 输出。在序列中间做相位复位后，发生器和读出通道之间的相位每发都在变。
-- **怎么办**：相位复位只在程序开头做一次，用一个零幅度的 `phrst=1` 脉冲，发生器和读出通道在同一时刻复位。其余的脉冲都不带 `phrst`。
+- **怎么办**：相位复位只在程序开头做一次，用一个零幅度的 `phrst=1` 脉冲，让发生器和读出通道在同一时刻复位。其余的脉冲都不带 `phrst`。
 
 (trouble-order)=
 ### 命令顺序：按时间顺序写
@@ -98,14 +98,14 @@
 
 | 通道 | 原因 |
 |---|---|
-| readout 1 | 它接的 ADC 口没有子卡，使用时报 "not connected to an RF signal chain" |
+| readout 1 | 它接的 ADC 端口没有子卡，使用时报 "not connected to an RF signal chain" |
 | gen 0–3、gen 8–11 | 对应的槽位没有子卡 |
 | 数字管脚 4 | 被相位对齐模块占用，`soccfg` 里的数字管脚只有 0–3 |
 
 (trouble-overload)=
 ### 输入过载
 
-`acquire` 在每轮开始前检查 ADC 是否报告过载。抛出 `ADCInterruptError` 通常说明输入信号太大：确认之后，加大 RF In 的输入衰减，或降低 DC In 的增益，或在外部串衰减器。
+`acquire` 在每轮开始前检查 ADC 是否报告过载。抛出 `ADCInterruptError` 通常说明输入信号太大：确认之后，加大 RF In 的输入衰减，或降低 DC In 的增益，或在外部串联衰减器。
 
 (trouble-nooutput)=
 ### 没有输出
@@ -113,10 +113,10 @@
 按顺序检查：
 
 1. **衰减器。** qick-server 重启后 RF Out 的衰减器是 31.75 + 31.75 dB。用 `soc.rfb_set_gen_rf(gen, att1, att2)` 设置，并检查返回值。
-2. **直流通路。** DC out 要先 `soc.rfb_set_gen_dc(gen)` 打开。
+2. **直流通路。** DC out 要先用 `soc.rfb_set_gen_dc(gen)` 打开。
 3. **`mixer_freq`。** gen 12–15 声明时必须给 `mixer_freq=0.0`。
 4. **频率范围。** RF out 在 100 MHz 以下几乎没有输出；直流和低频用 DC out。
-5. **通道编号。** 程序里写的是发生器编号，不是面板上的口号，对照[通道图](#hardware-map)。
+5. **通道编号。** 程序里写的是发生器编号，不是面板上的端口编号，对照[通道图](#hardware-map)。
 
 (trouble-nosignal)=
 ### 读不到信号
@@ -153,7 +153,7 @@
 (trouble-remote)=
 ### 需要直接访问 FPGA 寄存器
 
-电脑只能调用 qick-server 提供的方法，以及 `soc.tproc` 和 `soc.streamer` 两个对象，不能直接读写 FPGA 寄存器。需要时在板子的 Jupyter 里操作。
+电脑只能调用 qick-server 提供的方法，以及 `soc.tproc` 和 `soc.streamer` 两个对象的方法，不能直接读写 FPGA 寄存器。需要时在板子的 Jupyter 里操作。
 
 (trouble-library)=
 ## 库的文档和实际不符之处
@@ -164,7 +164,7 @@
 |---|---|
 | `soc.get_accumulated()`、`soc.get_decimated()` | 必须给 `length`，且小于缓冲长度。不给一定报错 |
 | `cond_jump` 的 `op` | 文档写 `"AND"`、`"ASR"`，代码只接受 `"&"`、`">>"` |
-| `rfb_set_dac_filter` / `rfb_set_adc_filter` 的文档 | "ADC" 和 "DAC" 写反了 |
+| `rfb_set_dac_filter` / `rfb_set_adc_filter` 的文档 | “ADC”和“DAC”写反了 |
 | `soc.poll_data()` | 文档写返回 `(data, stats)`，实际是 `(length, data)` |
 | `soc.set_iq()` | 文档说 `ch` 是发生器编号，实际是恒定 IQ 模块的编号（这版固件没有这个模块） |
 | 时间标记模块的寄存器复位 | 驱动里被注释掉了 |

@@ -2,7 +2,7 @@ import numpy as np
 from qick.asm_v2 import AveragerProgramV2
 
 GEN, MARK, F = 5, 13, 2870.0       # RF out 1，DC out 1（示波器触发），载波 MHz
-N = 16 * 24                         # 包络长度：24 个 599.04 MHz 周期 = 384 个 DAC 采样 = 40.06 ns
+N = 16 * 24                         # 包络长度：24 个 599.04 MHz 周期 = 384 个 DAC 采样点 = 40.06 ns
 
 
 def edges(kind, t_edge_ns, fs):

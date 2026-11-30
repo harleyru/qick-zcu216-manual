@@ -14,7 +14,7 @@ A readout channel multiplies the ADC signal by a local oscillator (down-conversi
 (readouts-declare)=
 ## Declare and configure
 
-A dynamic readout (0 and 10) takes two steps: declare the window length, then set the frequency with a processor instruction.
+Dynamic readouts (0 and 10) take two steps: declare the window length, then set the frequency with a processor instruction.
 
 ```python
 self.declare_readout(ch=0, length=1.0)                                # integration window 1 µs
@@ -24,7 +24,7 @@ self.send_readoutconfig(ch=0, name="rx", t=0)                         # send it 
 
 | Method | Parameters |
 |---|---|
-| `declare_readout(ch, length, edge_counting=False, high_threshold=0, low_threshold=0)` | `length`: µs. A dynamic readout does not accept `freq`, `phase`, `sel`, `gen_ch` here |
+| `declare_readout(ch, length, edge_counting=False, high_threshold=0, low_threshold=0)` | `length`: µs. A dynamic readout does not accept `freq`, `phase`, `sel` or `gen_ch` here |
 | `add_readoutconfig(ch, name, freq, phase=0, gen_ch=None, phrst=0, outsel="product")` | `freq`: MHz. `gen_ch`: aligns the readout frequency to the selected generator's frequency grid; this generator must already be declared with `declare_gen`. `phrst=1`: resets the phase of the readout oscillator |
 | `send_readoutconfig(ch, name, t=0)` | Time at which it takes effect |
 
@@ -45,7 +45,7 @@ self.trigger(ros=[0], t=0.94)
 | `ros` | The windows of the readout channels |
 | `pins` | Pulses on the digital pins, of width `width` |
 | `tts` | The time tagger, which records for a duration `width` |
-| `ddr4` / `mr` | The DDR4 / MR buffer starts recording |
+| `ddr4` / `mr` | Recording into the DDR4 / MR buffer |
 
 You can trigger the same readout several times in one shot; each trigger gives one value.
 
@@ -71,9 +71,9 @@ It returns a list with one array per declared readout:
 | No sweep | `(triggers per shot, 2)` |
 | With a sweep | `(triggers per shot, points of each loop level..., 2)` |
 
-The last dimension is I, Q. The values are divided by the number of samples in the window (that is, the average per sample) and averaged over `reps`.
+The last dimension is I and Q. The values are divided by the number of samples in the window (giving the average per sample) and averaged over `reps`.
 
-For correct data of every shot, do not use `get_raw()`; use `read_accumulated` from the helper module, see [Get the data of every shot](#acquire-raw). In the data that `get_raw()` returns, about one value in every 800 is wrong.
+To get correct data for every shot, do not use `get_raw()`. Use `read_accumulated` from the helper module; see [Get the data of every shot](#acquire-raw). In the data that `get_raw()` returns, about one value in every 800 is wrong.
 
 For the noise and stability of the readings, see [Specifications](#specs-readout).
 
@@ -92,7 +92,7 @@ It returns I and Q for every sample in the window (307.2 MS/s, 3.255 ns per poin
 | One shot, one trigger | `(points, 2)` |
 | Several shots or several triggers | `(shots × triggers, points, 2)` |
 
-- The decimated buffer holds 4096 points: samples per window × triggers per shot × total shots in one round (including every sweep point) must not exceed 4096 points, that is, 13.33 µs in total. For longer records, use the [DDR4 buffer](#buffers-ddr4).
+- The decimated buffer holds 4096 points: samples per window × triggers per shot × total shots in one round (including every sweep point) must not exceed 4096 points (13.33 µs in total). For longer records, use the [DDR4 buffer](#buffers-ddr4).
 - A single trace is much noisier than an integrated readout: in loopback, the signal is about 890 ADC units and the noise is about 180 ADC units per point.
 
 :::{admonition} Averaging over rounds loses amplitude
@@ -114,13 +114,13 @@ readout 2–9 share RF in 1. The filter bank splits the input by frequency into 
 ```
 
 - The PC sets the frequency of this type of readout when the program is loaded. You cannot change it or sweep it while the program runs.
-- Two frequencies in the same sub-band raise an error; two frequencies at the boundary between adjacent sub-bands trigger a crosstalk warning. You can check in advance with `soccfg.check_pfb_collisions()`.
+- Two frequencies in the same sub-band raise an error; two frequencies at the boundary between adjacent sub-bands trigger a crosstalk warning. You can check for collisions in advance with `soccfg.check_pfb_collisions()`.
 - The decimated buffer holds 1024 points at 26 ns per point (38.4 MS/s), 26.67 µs in total.
 
 (readouts-feedback)=
 ## Let the processor read the result
 
-The integrated results of readout 0–7 are connected to the processor inputs (of these, 0 and 2–7 are available). The program can read them while it runs and jump on the result, see [Jump on a readout result](#tproc-feedback). readout 10 (DC in 0) is not connected, so only the PC can read back the edge counting result.
+The integrated results of readout 0–7 are connected to the processor inputs (of these, 0 and 2–7 are available). The program can read them while it runs and branch on the result; see [Branch on a readout result](#tproc-feedback). readout 10 (DC in 0) is not connected, so only the PC can read back the edge-counting result.
 
 (readouts-unavailable)=
 ## Not available

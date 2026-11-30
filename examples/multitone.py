@@ -8,7 +8,7 @@ LATENCY = 0.45                       # 回环线的回路延时，µs；接了�
 
 class TwoTones(AveragerProgramV2):
     def _initialize(self, cfg):
-        # 路由字写到处理器的数据口。每个程序启动时它回到 0，所以要用别的路由就每个程序都写
+        # 路由字写到处理器的数据口。每次程序启动时它都回到 0，要用别的路由就在每个程序里都写一次
         self.asm_inst({"CMD": "DPORT_WR", "DST": "0", "SRC": "imm", "DATA": str(ROUTE), "TIME": "@0"})
         self.declare_gen(ch=RF, nqz=1)
         self.declare_gen(ch=SPARE, nqz=1)                            # 备用发生器的声明和别的发生器一样

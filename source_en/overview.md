@@ -66,8 +66,8 @@
 
 | Function | Port | Main specifications |
 |---|---|---|
-| [RF pulses](#generators) | RF out 0–3 | 9.58 GS/s direct synthesis; frequency, phase and amplitude set independently for each pulse; shortest 5 ns; usable output from 100 MHz to 4 GHz |
-| [DC and low-frequency output](#generators-int4) | DC out 0–3 | DC level or a carrier below 860 MHz; shortest 7 ns; full amplitude about 0.25 V (50 Ω) |
+| [RF pulses](#generators) | RF out 0–3 | 9.58 GS/s direct synthesis; frequency, phase and amplitude set independently for each pulse; shortest pulse 5 ns; usable output from 100 MHz to 4 GHz |
+| [DC and low-frequency output](#generators-int4) | DC out 0–3 | DC level or a carrier below 860 MHz; shortest pulse 7 ns; full amplitude about 0.25 V (50 Ω) |
 | [Arbitrary envelopes](#generators-envelopes) | Both output types | Gaussian, raised cosine, triangle, DRAG, flat-top, custom |
 | [Digital outputs](#tproc-pins) | SPARE 0–3 | 1.8 V, time resolution 2.3 ns |
 | [Repeatable phase after loading a program](#phase) | RF out, DC out | With phase alignment, the rms phase spread between program loads is less than 1° (2.87 GHz) |
@@ -87,7 +87,7 @@
 
 | Function | Main specifications |
 |---|---|
-| [Loops](#tproc-loops) | Program memory of 4096 words; a repeated unit written as a loop takes only one copy of memory |
+| [Loops](#tproc-loops) | Program memory of 4096 words; a repeated unit written as a loop is stored only once |
 | [On-board parameter sweeps](#tproc-sweeps) | Frequency, phase, amplitude, length, time; can be multidimensional |
 | [Jumps on readout results](#tproc-feedback) | The result of readout 0 can be read while the program runs and used for conditional jumps |
 | [RF board settings](#rfboard) | Two attenuator stages on outputs and one on inputs, each 0–31.75 dB; tunable filters; DC In gain −6 to +26 dB |
@@ -95,7 +95,7 @@
 For the complete values, see [Specifications](#specs).
 
 (overview-status)=
-## Experimental and not available functions
+## Functions that are experimental or not available
 
 The text uses two status marks:
 

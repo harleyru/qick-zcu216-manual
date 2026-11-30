@@ -1,6 +1,6 @@
 # Tutorials
 
-Four complete examples, from wiring to retrieving data. Each tutorial first gets everything working with a loopback cable or an oscilloscope, then connects the real experiment.
+Four complete examples, from wiring to retrieving data. In each tutorial, first get everything working with a loopback cable or an oscilloscope, then connect the real experiment.
 
 After [connecting to the instrument](#install-connect), run the tutorial code in the same Python session: it uses `soc` and `soccfg`. After each example file runs, `prog` is the program of that example.
 

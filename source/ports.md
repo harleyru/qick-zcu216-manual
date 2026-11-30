@@ -1,11 +1,11 @@
 # 机箱与端口
 
-机箱里是一块 ZCU216 评估板和一块 RF 板。RF 板上有 4 个 DAC 子卡槽位和 4 个 ADC 子卡槽位，每块子卡带自己的模拟前端。本手册对应的配置装了 4 块子卡，位置见下面的通道图。
+机箱里是一块 ZCU216 评估板和一块射频板。射频板上有 4 个 DAC 子卡槽位和 4 个 ADC 子卡槽位，每块子卡带自己的模拟前端。本手册对应的配置装了 4 块子卡，位置见下面的通道图。
 
 (hardware-map)=
 ## 通道图
 
-程序里用的是**发生器编号**（gen）和**读出编号**（readout），不是面板上的口号。对应关系如下。
+程序里用的是**发生器编号**（gen）和**读出编号**（readout），不是面板上的端口编号。对应关系如下。
 
 <div class="slotrow-title">DAC 槽位（输出）</div>
 <div class="slots">
@@ -38,7 +38,7 @@
 :::{admonition} readout 1 不能用
 :class: warning
 
-固件里有 readout 1，但它接的 ADC 口上没有子卡。用它会报 "not connected to an RF signal chain"。
+固件里有 readout 1，但它接的 ADC 端口上没有子卡。用它会报 "not connected to an RF signal chain"。
 :::
 
 (hardware-cards)=
@@ -58,7 +58,7 @@
 
 本手册没有 RF In 和 DC In 最大允许输入电平的数据。把探测器、放大器或其他信号源接上去之前：
 
-- 先查 RF 板的硬件文档。
+- 先查射频板的硬件文档。
 - 从大衰减开始：RF In 的输入衰减设 31.75 dB，DC In 的增益设 −6 dB，外部再串衰减器。
 - 接入后看着读数逐步调整：RF In 逐步减小衰减，DC In 逐步提高增益。读数没到满量程、`acquire` 没有抛出 `ADCInterruptError`，都不能证明输入电平是安全的。
 
@@ -75,7 +75,7 @@
 | readout 0（RF in 0） | `axis_dyn_readout_v1` | ADC 2457.6 MS/s | 抽取后 307.2 MS/s | 累加 8192 个值，波形 4096 点（13.33 µs） | 由处理器指令设定 |
 | readout 2–9（RF in 1） | `axis_pfb_readout_v4` | ADC 2457.6 MS/s | 每路 38.4 MS/s | 累加 8192，波形 1024 点（26.67 µs） | 由电脑端设定 |
 | readout 10（DC in 0） | `axis_dyn_readout_v1` | ADC 2457.6 MS/s | 抽取后 307.2 MS/s | 累加 8192，波形 4096 点 | 由处理器指令设定，直流用 0 |
-| 时间标记（DC in 1） | `qick_time_tagger` | ADC 2457.6 MS/s | 307.2 MHz | 4096 个时间标记 | — |
+| 时间标记模块（DC in 1） | `qick_time_tagger` | ADC 2457.6 MS/s | 307.2 MHz | 4096 个时间标记 | — |
 
 (hardware-pins)=
 ## 数字管脚
@@ -93,7 +93,7 @@
 
 手册里的示例和教程用到下面这些连接，每个示例开头写明它用哪几条。射频回环线也用于[对齐偏移校准](#phase-shift)。接实际的器件（微波输入、激光器的调制输入、计数器）之前，先核对它的负载、允许电平和逻辑电平。
 
-| 口 | 接到 | 用途 |
+| 端口 | 接到 | 用途 |
 |---|---|---|
 | RF out 0（gen 4） | 经 15 dB 衰减器到 RF in 0（readout 0） | 射频回环 |
 | RF out 1（gen 5） | 示波器 CH1，或实验的微波输入 | 微波输出 |

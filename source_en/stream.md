@@ -28,15 +28,15 @@ When you use it, change these quantities:
 | `WIN` | Window period | An integer multiple of 7 processor cycles (16.28 ns). Anything from 1 µs to 1 s works |
 | `PER_SHOT` | Number of windows per progress report | The number of windows in about 200 µs, at most 64, at least 1 |
 | `LEAD` | Number of windows by which the triggers are issued ahead | A lead of at least 6 µs, and not less than 2 windows |
-| `reps` | Total duration | The total number of windows is `reps × PER_SHOT`. To run indefinitely, give a very large number and stop it when you are done |
+| `reps` | Total duration | The total number of windows is `reps × PER_SHOT`. To run indefinitely, set a very large number and stop it when you are done |
 | Threshold | Counting threshold | Set it by the pulse height of the detector; see [The two thresholds](#counting-thresholds) |
 
-To read IQ, change three things: set `RO` to 0 (RF in 0); remove the counting parameters from the readout declaration and write it as `declare_readout(ch=RO, length=WIN - GAP)`; give the readout frequency in `add_readoutconfig`. Keep the `send_readoutconfig` of the example. Change `ro=` of the reader to 0 as well, connect the signal to RF in 0 and set its input attenuation.
+To read IQ, change three things: set `RO` to 0 (RF in 0); remove the counting parameters from the readout declaration and write it as `declare_readout(ch=RO, length=WIN - GAP)`; specify the readout frequency in `add_readoutconfig`. Keep the `send_readoutconfig` of the example. Change `ro=` of the reader to 0 as well, connect the signal to RF in 0 and set its input attenuation.
 
 (stream-reader)=
 ### Reader
 
-The reader `AccStream` is in the helper modules of the manual (`helpers/readback.py`, see [Installation and connection](#install-pc)).
+The reader `AccStream` is in the helper modules of the manual (`helpers/readback.py`; see [Installation and connection](#install-pc)).
 
 ```python
 from readback import AccStream
@@ -76,7 +76,7 @@ The bottleneck is the speed at which the PC fetches the data. The buffer on the 
 | Windows per second | Window period | Behavior |
 |---|---|---|
 | Below 200 000 | Above 5 µs | No data lost over long runs |
-| 200 000–850 000 | 1.2–5 µs | No data lost within a few seconds; long runs occasionally lose about 1 % |
+| 200 000–850 000 | 1.2–5 µs | No data lost in runs of a few seconds; long runs occasionally lose about 1 % |
 | Above 850 000 | Below 1.2 µs | More and more data lost; above 1 000 000, data is lost continuously |
 
 These are typical values; they depend on the PC and the network.
@@ -118,5 +118,5 @@ The 13 ns in the gap is the only dead time. For a 10 µs window, the dead time i
 :::{admonition} The streaming interface built into the library
 :class: note
 
-`acquire` internally uses a thread on the board, which you can also call directly: `soc.start_readout(...)` starts it and `soc.poll_data()` fetches the data. Its speed is comparable to `AccStream`, but the 9th entry of each batch is wrong, and it aborts outright when the data is not fetched in time. That is why `AccStream` is used here.
+`acquire` internally uses a thread on the board. You can also call it directly: `soc.start_readout(...)` starts it and `soc.poll_data()` fetches the data. Its speed is comparable to `AccStream`, but the 9th entry of each batch is wrong, and it aborts outright when the data is not fetched in time. That is why `AccStream` is used here.
 :::

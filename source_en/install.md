@@ -12,7 +12,7 @@ The PC needs a Python environment and the QICK library. The instrument connects 
 | NumPy | **1.26**. You cannot use NumPy 2 |
 | QICK library | 0.2.422 |
 | Pyro4 | The remote-call library between the PC and the instrument; installed with `qick[full]` |
-| Instrument side | The QICK Pyro service (called qick-server below) runs on the board, and the loaded firmware is the one this manual covers |
+| Instrument | The QICK Pyro service (called qick-server below) runs on the board, and the loaded firmware is the one this manual covers |
 
 :::{admonition} You must use NumPy 1.26
 :class: warning
@@ -38,7 +38,7 @@ The manual comes with two directories:
 | `examples_en/` | The example programs in the manual (`examples/` holds the same programs with Chinese comments). Each file assumes that `soccfg` already exists and ends with `prog = ...` |
 | `helpers/` | The helper modules `readback.py` (data retrieval) and `align_scan.py` (alignment shift calibration), and the instrument configuration file `zcu216_soccfg.json`. For the source code, see the [Appendix](#helpers) |
 
-The relative paths in the manual (`examples_en/...`, `helpers/...`) all assume that the current working directory of Python is the place that holds these two directories. When you run from another directory, use the actual paths instead.
+The relative paths in the manual (`examples_en/...`, `helpers/...`) all assume that Python's current working directory is the directory that contains these two directories. When you run from another directory, use the actual paths instead.
 
 When you use the helper modules, add the `helpers` directory to the search path:
 

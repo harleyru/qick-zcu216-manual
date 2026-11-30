@@ -18,7 +18,7 @@ Common parameters:
 | `rounds` | 1 | Number of times the whole program runs; the results are averaged on the PC |
 | `load_envelopes` | `True` | Whether to write the envelopes again |
 | `start_src` | `"internal"` | `"external"`: each round waits for an external trigger |
-| `progress` | `True` | Progress bar. Set it to `False` when you call from a script |
+| `progress` | `True` | Progress bar. Set it to `False` when you run from a script |
 | `remove_offset` | `True` | Subtracts the intrinsic DC offset of the readout |
 
 `acquire` also has `threshold` and `angle`: with a threshold given, the returned I is the "fraction of shots above the threshold", and `prog.get_shots()` returns 0/1 for each shot.
@@ -26,7 +26,7 @@ Common parameters:
 (acquire-reps)=
 ## The difference between reps and rounds
 
-| | `reps` (given when you construct the program) | `rounds` (given at acquisition) |
+| | `reps` (set when you construct the program) | `rounds` (set at acquisition) |
 |---|---|---|
 | Where it repeats | On the board, in a loop of the processor | On the PC, by restarting the program |
 | Interval between two repetitions | `final_delay` | On the order of 10 ms |
@@ -55,14 +55,14 @@ raw = raw.reshape(reps, n, 2)                  # accumulated I and Q sums for ea
 
 The code above applies to programs without sweep loops.
 
-- The values are sums over the samples in the window. Divide by the number of samples in the window to get the average per point.
+- The values are sums over the samples in the window. Divide by the number of samples in the window to get the average per sample.
 - For an edge counting readout: `raw[..., 0]` is the count of each window.
 - One round holds at most 8191 values (4095 shots with two windows per shot). Split a longer acquisition into several rounds: run only one round at a time (`rounds=1`), read back and save the data of that round, then run the next round; or use [continuous readout](#stream).
 
 The library's own per-shot interfaces are `prog.get_raw()[0]` (shape `(reps, n, 2)`, keeps only the last round) and `prog.get_rounds()` (the average of each round separately). They are affected by the defect described below.
 
 (acquire-bug)=
-### Why not use the per-shot data of acquire directly
+### Why you should not use the per-shot data of acquire directly
 
 In every transfer from the accumulated buffer, the 9th value becomes the value that follows it. The data stored in the buffer is correct; the error is in the transfer. `acquire` reads back in batches of about 819 values, so about one value in every 800 is replaced by its neighbor.
 
@@ -87,7 +87,7 @@ The transfer length is padded to an even number.
 (acquire-manual)=
 ## Run step by step
 
-Start a sequence that loops forever this way.
+Use this method to start a sequence that loops forever.
 
 ```python
 prog.config_all(soc)         # compile, write the program and envelopes, configure the generators and readouts
@@ -113,4 +113,4 @@ finally:
 (acquire-speed)=
 ## Speed
 
-With edge counting, 20.2 µs per shot, two windows, 4000 shots per round and the data read back after every round, the rate is about 32 500 shots per second: 66 % of the time is spent playing, the rest is loading and reading data. For more values, see [Specifications](#specs-speed).
+With edge counting, 20.2 µs per shot, two windows, 4000 shots per round and the data read back after every round, the rate is about 32 500 shots per second: 66 % of the time is spent playing; the rest is loading and reading data. For more values, see [Specifications](#specs-speed).

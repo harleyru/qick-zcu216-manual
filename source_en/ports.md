@@ -60,7 +60,7 @@ This manual has no data on the maximum allowed input level of RF In and DC In. B
 
 - Check the hardware documentation of the RF board first.
 - Start with high attenuation: set the RF In input attenuation to 31.75 dB and the DC In gain to −6 dB, and add an external attenuator in series.
-- After you connect the source, adjust step by step while you watch the readings: reduce the RF In attenuation step by step, and raise the DC In gain step by step. A reading below full scale, or `acquire` not raising `ADCInterruptError`, does not prove that the input level is safe.
+- After you connect the source, watch the readings and adjust gradually: reduce the RF In attenuation and raise the DC In gain step by step. A reading below full scale, or `acquire` not raising `ADCInterruptError`, does not prove that the input level is safe.
 
 For the input conditions that the examples in this manual use, see [Specifications](#specs-readout): the reading on RF in 0 is about 890 ADC units, and the pulse on DC in 0 is about 0.19 V.
 :::
@@ -72,7 +72,7 @@ For the input conditions that the examples in this manual use, see [Specificatio
 |---|---|---|---|---|---|
 | gen 4–7 (RF Out) | `axis_signal_gen_v6` | 9584.64 MS/s | 599.04 MHz | 16384 points (1.709 µs) | 32-bit DDS, 2.2 Hz step, no digital mixer. For the usable output frequencies, see [Specifications](#specs-rf) |
 | gen 12–15 (DC Out) | `axis_sg_int4_v2` | 6881.28 MS/s | 430.08 MHz | 8192 points (19.05 µs) | DDS ±860.16 MHz, plus a digital mixer |
-| readout 0 (RF in 0) | `axis_dyn_readout_v1` | ADC 2457.6 MS/s | 307.2 MS/s after decimation | Accumulation buffer: 8192 results; waveform buffer: 4096 samples (13.33 µs) | Set by processor instructions |
+| readout 0 (RF in 0) | `axis_dyn_readout_v1` | ADC 2457.6 MS/s | 307.2 MS/s after decimation | 8192 accumulated values, 4096 trace points (13.33 µs) | Set by processor instructions |
 | readout 2–9 (RF in 1) | `axis_pfb_readout_v4` | ADC 2457.6 MS/s | 38.4 MS/s per channel | 8192 accumulated values, 1024 trace points (26.67 µs) | Set from the PC |
 | readout 10 (DC in 0) | `axis_dyn_readout_v1` | ADC 2457.6 MS/s | 307.2 MS/s after decimation | 8192 accumulated values, 4096 trace points | Set by processor instructions, use 0 for DC |
 | Time tagger (DC in 1) | `qick_time_tagger` | ADC 2457.6 MS/s | 307.2 MHz | 4096 time tags | — |
@@ -84,7 +84,7 @@ For the input conditions that the examples in this manual use, see [Specificatio
 |---|---|---|
 | SPARE0–SPARE3 (1.8 V) | General-purpose digital output | `pins` takes the numbers 0–3, for example `trigger(pins=[0])` |
 | SPARE4 (1.8 V) | Still an output, but it also drives the phase-alignment module | Reserved for [phase alignment](#phase) |
-| SPARE5 (1.8 V) | External start input | `start_src="external"`, see [External start](#tproc-external) |
+| SPARE5 (1.8 V) | External start input | `start_src="external"`; see [External start](#tproc-external) |
 
 The digital pins use 1.8 V logic. When you connect SPARE0–SPARE4 to the input of an external device, make sure that the device recognizes a 1.8 V high level. When you connect an external signal to SPARE5, first make sure that its level does not exceed the range this input allows. If the levels do not match, use a level shifter.
 
@@ -103,4 +103,4 @@ The examples and tutorials in this manual use the connections below. Each exampl
 
 For loopback, set the output attenuation to 30 + 10 dB and the input attenuation to 20 dB. The reading is then about 890 ADC units, about one fifth of the full scale of the reading (about 4840 ADC units).
 
-With the wiring above, the delay from the moment a signal is sent until it returns to the readout channel is 0.441 µs for RF and 0.452 µs for DC. Delay the start of the readout window by the corresponding amount; see [Trigger](#readouts-trigger). Measure the delay again after you change a cable or connect a device, see [Find the loop latency](#tutorial-cavity-latency).
+With the wiring above, the delay from the moment a signal is sent until it returns to the readout channel is 0.441 µs for RF and 0.452 µs for DC. Delay the start of the readout window by the corresponding amount; see [Trigger](#readouts-trigger). Measure the delay again after you change a cable or connect a device; see [Find the loop latency](#tutorial-cavity-latency).

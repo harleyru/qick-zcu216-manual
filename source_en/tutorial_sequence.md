@@ -1,6 +1,6 @@
 # Pulse sequences
 
-This tutorial writes a continuously repeating dynamical decoupling sequence (XY8-n): one program plays the laser gate, the microwave pulses and the counting sync signal, and the carrier phase is the same after every load. After you finish it, you can change it into your own sequence.
+In this tutorial, you write a continuously repeating dynamical decoupling sequence (XY8-n): one program plays the laser gate, the microwave pulses and the counting sync signal, and the carrier phase is the same after every load. After you finish it, you can change it into your own sequence.
 
 ## Wiring and channels
 
@@ -36,11 +36,11 @@ Timeline of one period:
 - Write the **start time** of a pulse as an integer multiple of the processor cycle (`TICK`, 2.325 ns).
 - Write the **length** of an RF pulse as an integer multiple of the RF generator cycle (`RFCLK`, 1.669 ns).
 
-The library rounds start times and pulse lengths to their respective grids. If you write them on the grid directly, the numbers in the program are the numbers the instrument actually plays. For example, a 40 ns π pulse is actually 24 cycles, that is 40.06 ns.
+The library rounds start times and pulse lengths to their respective grids. If you write them on the grid directly, the numbers in the program are the numbers the instrument actually plays. For example, a 40 ns π pulse is actually 24 cycles, that is, 40.06 ns.
 
 ### Add a 22.3 ns offset to the microwave command times
 
-For commands sent at the same moment, the output of RF out arrives about 22 ns earlier than that of DC out. For microwave pulses timed relative to the laser gate, send the commands this much later (`SKEW` in the program). This value changes with the alignment shift, by at most one RF clock cycle (1.67 ns); when you need nanosecond-level alignment, measure it with an oscilloscope; see [Calibrate the alignment shift](#phase-shift).
+For commands sent at the same moment, the output of RF out arrives about 22 ns earlier than that of DC out. For microwave pulses timed relative to the laser gate, send the commands this much later (`SKEW` in the program). This value changes with the alignment shift, by at most one RF clock cycle (1.67 ns). When you need nanosecond-level alignment, measure it with an oscilloscope; see [Calibrate the alignment shift](#phase-shift).
 
 ### Write the repeated unit as a loop
 
@@ -88,7 +88,7 @@ Trigger on the rising edge of DC out 1:
 (tutorial-sequence-next)=
 ## Sweep a parameter
 
-When you sweep τ or the number of pulses, each point is a new program: construct it again, `config_all`, reset, start. Each load plus start takes about 10 ms.
+When you sweep τ or the number of pulses, each point is a new program: construct it again, call `config_all`, reset, and start. Each load plus start takes about 10 ms.
 
 ```python
 SHIFT = 7                      # replace with the alignment shift from your calibration

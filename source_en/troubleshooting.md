@@ -27,7 +27,7 @@ First find the symptom in the table below, then read the matching entry.
 (trouble-defects)=
 ## Known defects
 
-This item is a problem of this version of the firmware and the library. It is not fixed at present; you can only work around it.
+This item is a problem in this version of the firmware and the library. It is not fixed at present; you can only work around it.
 
 (trouble-ninth)=
 ### Errors in the shot-by-shot data: transfer defect of the accumulated buffer
@@ -46,28 +46,28 @@ The following are not defects. They are rules you must follow when you use the i
 (trouble-phase)=
 ### Phase is not repeatable
 
-- **Symptom**: when the same program is loaded twice, the carrier phase is different; when you average traces over several rounds with `rounds`, the amplitude is clearly smaller than for a single round (for example, less than half after 300 rounds).
-- **Cause**: the clocks of the processor and of the RF generators coincide once every 28 processor cycles. At every start, which of these 28 cycles the time zero of the program falls on is not determined.
+- **Symptom**: when the same program is loaded twice, the carrier phase is different; when you average traces over several rounds with `rounds`, the amplitude is noticeably smaller than for a single round (for example, less than half after 300 rounds).
+- **Cause**: the clocks of the processor and of the RF generators coincide once every 28 processor cycles. At each start, it is indeterminate which of these 28 cycles the program's time zero falls on.
 - **What to do**: first calibrate the alignment shift, then add the phase-alignment preamble at the start of the program; see [Phase repeatability](#phase). When you do not need to compare across loads, repeat with `reps` only and leave `rounds` at 1.
 
 (trouble-start)=
 ### Start state: reset the processor before starting
 
-- **Symptom**: when you call `soc.start_tproc()` yourself, in about one third of the starts all channels shift together by 10, 11 or 21 processor cycles (23–49 ns).
-- **What to do**: call `soc.tproc.reset()` before every `soc.start_tproc()`. Only waiting a while between stopping and starting does not help. `acquire`, `acquire_decimated` and `run_rounds` already include the reset.
+- **Symptom**: when you call `soc.start_tproc()` yourself, in about one third of starts, all channels shift together by 10, 11 or 21 processor cycles (23–49 ns).
+- **What to do**: call `soc.tproc.reset()` before every `soc.start_tproc()`. Simply waiting between stopping and starting does not help. `acquire`, `acquire_decimated` and `run_rounds` already include the reset.
 
 (trouble-phrst)=
 ### Phase reset: use a separate zero-amplitude pulse
 
 - **Symptom**: a pulse with `phrst=1` is not output with the set `phase`. After a phase reset in the middle of the sequence, the phase between the generator and the readout channel changes on every shot.
-- **What to do**: do the phase reset only once, at the start of the program, with a zero-amplitude pulse with `phrst=1`, and reset the generators and the readout channels at the same moment. No other pulse carries `phrst`.
+- **What to do**: do the phase reset only once, at the start of the program, using a zero-amplitude `phrst=1` pulse, so that the generators and the readout channels are reset at the same moment. No other pulse carries `phrst`.
 
 (trouble-order)=
 ### Command order: write in time order
 
 - **Symptom**: the readout window of the first shot opens later than expected. For example, when the window trigger is written after 200 pulse instructions, the window of the first shot opens about 1.8 µs late.
 - **Cause**: the processor executes the instructions one by one, so a command written later is also issued later.
-- **What to do**: write the commands in `_body` in the order of their times.
+- **What to do**: write the commands in `_body` in time order.
 
 (trouble-gap)=
 ### Window gap: leave 4 samples between back-to-back windows
@@ -80,7 +80,7 @@ The following are not defects. They are rules you must follow when you use the i
 ### After restarting qick-server
 
 - The calibration of the alignment shift becomes invalid; you must [calibrate again](#phase-shift). Wait a few minutes before you calibrate.
-- The first program after a restart may read back meaningless data: if you do not calibrate, first run a program once whose result you do not care about.
+- The first program after a restart may read back meaningless data: if you do not calibrate, first run one program whose result you do not need.
 - The RF board is reset: the two attenuator stages of RF Out each return to 31.75 dB, the attenuator of RF In returns to 31.75 dB, and the DC In amplifier is off. You must set them again.
 
 For the complete steps, see [Firmware and maintenance](#maintenance-restart).
@@ -100,7 +100,7 @@ The QICK library that goes with this manual (0.2.422) needs NumPy 1.26. Compilin
 |---|---|
 | readout 1 | The ADC port it is connected to has no daughter card; using it reports "not connected to an RF signal chain" |
 | gen 0–3, gen 8–11 | The corresponding slots have no daughter card |
-| Digital pin 4 | Taken by the phase alignment module; the digital pins in `soccfg` are only 0–3 |
+| Digital pin 4 | Taken by the phase-alignment module; `soccfg` lists only digital pins 0–3 |
 
 (trouble-overload)=
 ### Input overload
@@ -116,14 +116,14 @@ Check in order:
 2. **DC path.** DC out must first be turned on with `soc.rfb_set_gen_dc(gen)`.
 3. **`mixer_freq`.** gen 12–15 must be declared with `mixer_freq=0.0`.
 4. **Frequency range.** RF out has almost no output below 100 MHz; use DC out for DC and low frequencies.
-5. **Channel numbers.** The program uses generator numbers, not the port numbers on the panel; compare with the [channel map](#hardware-map).
+5. **Channel numbers.** The program uses generator numbers, not the port numbers on the panel; check the [channel map](#hardware-map).
 
 (trouble-nosignal)=
 ### No signal is read
 
 1. **Window position.** The window must open one loop latency later than the pulse (0.44 µs on the loopback cable). First find the signal with a long window and `acquire_decimated`; see [Find the loop latency](#tutorial-cavity-latency).
 2. **Readout configuration.** A dynamic readout (readout 0, 10) needs a configuration defined with `add_readoutconfig` first, and then sent with `send_readoutconfig` before the first window trigger; otherwise the readout frequency is not set.
-3. **Matching frequencies.** Give `ro_ch=` to the pulse and `gen_ch=` to the readout configuration; only then are both sides rounded to the same frequency.
+3. **Matching frequencies.** Pass `ro_ch=` to the pulse and `gen_ch=` to the readout configuration; only then are both sides rounded to the same frequency.
 4. **Input front end.** For RF In, set the attenuation with `soc.rfb_set_ro_rf`; for DC In, turn on the amplifier with `soc.rfb_set_ro_dc`.
 
 (trouble-rfin)=
@@ -148,7 +148,7 @@ Turn off all outputs, record the raw data of RF In with the [MR buffer](#buffers
 - **Average over many shots.** The jumps are intermittent; after averaging their effect is smaller, but it does not disappear completely.
 - **Do not rely on the amplitude of a single reading.** For single-shot discrimination or amplitude linearity measurements, the result is not reliable.
 - **Identify and reject the jumps.** When the signal under test should be stable, you can treat windows whose amplitude clearly deviates from the median as jumps and reject them; keep the raw data as well.
-- **Changing the receive attenuation and the filter settings does not necessarily remove it.**
+- **Changing the receive attenuation and the filter settings does not necessarily remove the jumps.**
 
 (trouble-remote)=
 ### You need direct access to the FPGA registers

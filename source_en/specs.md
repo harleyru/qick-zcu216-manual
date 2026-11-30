@@ -1,6 +1,6 @@
 # Specifications
 
-This page lists typical values under the stated conditions. They are not guaranteed values, and they are not factory specifications of QICK. They differ with another board, other cables or a change in temperature. The output side is measured with an oscilloscope (4 GHz bandwidth, 50 Ω input), the input side with a loopback cable.
+This page lists typical values under the stated conditions. They are not guaranteed values, and they are not factory specifications of QICK. They differ with another board, other cables or a change in temperature. The output side is measured with an oscilloscope (4 GHz bandwidth, 50 Ω input), and the input side with a loopback cable.
 
 For the fixed parameters of the channels, such as sampling rate and memory depth, see [Chassis and ports](#hardware-channels). For the time steps, see [Clocks and time quantization](#clocks-steps).
 
@@ -79,7 +79,7 @@ The rising edge of DC out 1 is the time reference. Each pulse is measured indivi
 | Pulse width error | ≤ 0.2 ns |
 | Phase error of a single pulse | ≤ 1.4° |
 | Phase spread of the pulses in a long sequence | About 0.3° (the tested sequences have up to 2052 pulses per period) |
-| Lead of RF out relative to DC out | About 22 ns, varies with the alignment shift, see [Phase repeatability](#phase-shift) |
+| Lead of RF out relative to DC out | About 22 ns, varies with the alignment shift; see [Phase repeatability](#phase-shift) |
 
 (specs-phase)=
 ## Phase repeatability
@@ -139,7 +139,7 @@ Loopback conditions: gen 12 gain 0.8, input gain 0 dB.
 (specs-multitone)=
 ## Multi-tone output
 
-Requires the multi-tone firmware, see [Multi-tone output](#multitone). Loopback measurement at 2870, 2900 and 2950 MHz, gen 4 and one spare generator at gain 0.4 each; the commands of the spare generator are 2 processor cycles later.
+These values require the multi-tone firmware; see [Multi-tone output](#multitone). They are loopback measurements at 2870, 2900 and 2950 MHz, with gen 4 and one spare generator at gain 0.4 each; the commands of the spare generator are 2 processor cycles later.
 
 | Quantity | Value |
 |---|---|
@@ -148,7 +148,7 @@ Requires the multi-tone firmware, see [Multi-tone output](#multitone). Loopback 
 | Two generators added in phase, relative to one generator at twice the gain | Within 1 % |
 | Residue of two generators added in antiphase | Below −27 dB (limited by the readout noise) |
 | Residue on the original output when routed to another output | Below −46 dB (limited by the readout noise) |
-| Share of starts together with gen 4 | About 80 %; the rest are one generator clock cycle (1.669 ns) late |
+| Fraction of pulses that start together with gen 4 | About 80 %; the rest are one generator clock cycle (1.669 ns) late |
 | Time of the RF outputs, relative to the firmware this manual describes | 10 ns later |
 | Lead of RF out relative to DC out | About 12 ns, varies with the alignment shift |
 
@@ -160,5 +160,5 @@ Requires the multi-tone firmware, see [Multi-tone output](#multitone). Loopback 
 | Load a program and start it | About 10 ms |
 | Reset the processor | About 9 ms |
 | One remote call | About 0.8 ms |
-| Edge counting with 20 000 repetitions (20.2 µs each), including data retrieval | 0.61 s, that is about 32 500 repetitions/s |
+| Edge counting with 20 000 repetitions (20.2 µs each), including data retrieval | 0.61 s (about 32 500 repetitions/s) |
 | Alignment shift calibration (28 shifts, 40 restarts each) | About 10 s |

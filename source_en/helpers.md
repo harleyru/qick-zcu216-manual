@@ -6,7 +6,7 @@ The `helpers/` directory supplied with the manual contains two modules and an in
 |---|---|---|
 | `readback.py` | `read_accumulated`, `AccStream` | [Get the data of every shot](#acquire-raw), [Continuous readout](#stream) |
 | `align_scan.py` | `scan_shifts`, `choose_shift` | [Calibrate the alignment shift](#phase-shift) |
-| `zcu216_soccfg.json` | Instrument configuration of the firmware that this manual corresponds to | [Offline compilation](#install-offline) |
+| `zcu216_soccfg.json` | Instrument configuration for the firmware described in this manual | [Offline compilation](#install-offline) |
 
 (helpers-readback)=
 ## readback.py

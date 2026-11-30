@@ -28,7 +28,7 @@
 <line x1="630" y1="208" x2="700" y2="208" marker-end="url(#mt-arrow)"/>
 <line x1="700" y1="125" x2="512" y2="125" marker-end="url(#mt-arrow)"/>
 <g stroke="none" fill="currentColor" text-anchor="middle">
-<text x="105" y="39">备用发生器 gen 0–3</text><text x="105" y="56" font-size="11">没有自己的输出口</text>
+<text x="105" y="39">备用发生器 gen 0–3</text><text x="105" y="56" font-size="11">没有自己的输出端口</text>
 <text x="105" y="205">RF 发生器 gen 4–7</text><text x="105" y="222" font-size="11">每个 RF 输出一个</text>
 <text x="405" y="121">求和模块</text><text x="405" y="139" font-size="11">按路由字选择，相加，限幅</text>
 <text x="405" y="213" font-size="16">+</text>
@@ -40,7 +40,7 @@
 <figcaption>备用发生器的采样按路由字加到某一个 RF 发生器的采样上，相加的结果送同一个 DAC。相加在 9.58 GS/s 的全速率上逐点进行。</figcaption>
 </figure>
 
-- 备用发生器的声明、脉冲定义和播放，和其他发生器完全一样。它的脉冲从它被路由到的那个 RF 输出出来。
+- 备用发生器的声明、脉冲定义和播放，和其他发生器完全一样。它的脉冲从它被路由到的那个 RF 输出发出。
 - 没在播放的发生器输出为零，不管路由到哪里都不产生信号。
 - 相加之后才经过 RF 输出的衰减器和滤波器，所以衰减和滤波对几个频率同时起作用。
 
@@ -126,7 +126,7 @@ self.pulse(ch=0, name="b", t=t0 + late)
 - 程序里写死的 RF 和 DC 之间的时间补偿要减去 10 ns。
 - 换固件之后照例要重新[校准对齐偏移](#phase-shift)。
 - 原来在 gen 0–3 上播放的内容没有任何输出，现在会出现在 RF out 0 上。
-- 如果 DAC 槽 0 以后装了子卡，gen 0–3 会同时从那块子卡和它们被路由到的 RF 输出出来。
+- 如果 DAC 槽 0 以后装了子卡，gen 0–3 会同时从那块子卡和它们被路由到的 RF 输出发出。
 
 测得的指标见[技术指标](#specs-multitone)。
 

@@ -27,7 +27,7 @@ class Periodic(QickProgramV2):
         self.pulse(ch=5, name="y", t=86 * TICK)          # 200 ns later
         self.delay(172 * TICK)                           # unit length 400 ns
         self.close_loop()
-        self.delay(15.0 - 4 * 172 * TICK)                # fill up to the 30 µs period
+        self.delay(15.0 - 4 * 172 * TICK)                # pad to the 30 µs period
         self.close_loop()
         self.close_loop()
         self.end()

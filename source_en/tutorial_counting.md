@@ -1,6 +1,6 @@
 # Photon counting
 
-This tutorial opens two counting windows (signal and reference) in each sequence period and accumulates over many periods, to get the total counts of the two windows and the contrast. The detector outputs one electrical pulse for each photon it detects. Connect it to DC in 0.
+This tutorial opens two counting windows (signal and reference) in each sequence period and accumulates counts over many periods to get the total counts of the two windows and the contrast. The detector outputs one electrical pulse for each photon it detects. Connect the detector output to DC in 0.
 
 ## Wiring
 
@@ -14,13 +14,13 @@ Without a detector, connect DC out 0 (gen 12) to DC in 0 and generate test pulse
 :::{admonition} Check the level before you connect a detector
 :class: danger
 
-This manual has no data for the maximum allowed input level of DC In. Before you connect, check the hardware documentation of the RF board, check the detector’s peak pulse voltage under the actual load (including overshoot) against the specified maximum input level, and add attenuation if necessary. The examples in this manual use a 0.19 V pulse. This is not the input limit.
+This manual has no data for the maximum allowed input level of DC In. Before you connect the detector, check the hardware documentation of the RF board, check the detector's peak pulse voltage under the actual load (including overshoot) against the specified maximum input level, and add attenuation if necessary. The examples in this manual use a 0.19 V pulse. This is not the input limit.
 :::
 
 (tutorial-counting-look)=
 ## Step 1: look at the pulse and set the thresholds
 
-First use trace mode to see how high and how wide the detector pulses are and how large the baseline noise is. The program below only opens one 10 µs window and sends no pulse. With the detector connected, acquire several times until the trace contains one complete pulse and a section of baseline without a pulse. Do not use a trace that caught no pulse to set the thresholds. To test with a loopback cable, use the [edge counting example](#counting-edge) instead. It sends its own test pulses.
+First use trace mode to see how high and how wide the detector pulses are and how large the baseline noise is. The program below only opens one 10 µs window and sends no pulse. With the detector connected, acquire several times until the trace contains one complete pulse and a section of baseline without a pulse. Do not use a trace without a pulse to set the thresholds. To test with a loopback cable, use the [edge counting example](#counting-edge) instead. It sends its own test pulses.
 
 ```{literalinclude} ../examples_en/look.py
 :language: python
@@ -77,7 +77,7 @@ contrast = (signal - reference) / (signal + reference)     # the denominator is 
 :::{admonition} Do not use the return value of acquire for counting
 :class: warning
 
-In the data that `acquire` itself returns, about one value in every 800 is replaced by a neighboring value. With two windows per repetition, the replacing value comes from the other window, so signal and reference mix into each other. `read_accumulated` does not have this problem. For the cause, see [Get the data of every shot](#acquire-raw).
+In the data that `acquire` itself returns, about one value in every 800 is replaced by a neighboring value. With two windows per repetition, the replacement value comes from the other window, so signal and reference mix. `read_accumulated` does not have this problem. For the cause, see [Get the data of every shot](#acquire-raw).
 :::
 
 **Speed**: in this example each repetition takes 32 µs. The sequence run time for one million repetitions is 32 s, plus the time to fetch the data in each round.

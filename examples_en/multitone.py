@@ -3,13 +3,13 @@ from qick.asm_v2 import AveragerProgramV2
 RF, SPARE, RO = 4, 0, 0              # the generator of RF out 0; one spare generator; RF in 0
 F1, F2 = 2870.0, 2890.0              # the two frequencies played together, MHz
 ROUTE = 0                            # routing word: all four spare generators are added to RF out 0
-LATENCY = 0.45                       # loop latency of the loopback cable, µs; measure it again with a device
+LATENCY = 0.45                       # loop latency of the loopback cable, µs; remeasure after connecting a device
 
 
 class TwoTones(AveragerProgramV2):
     def _initialize(self, cfg):
-        # The routing word goes to the processor's data port. It is back at 0 when a program starts, so a
-        # program that wants another routing writes it every time
+        # The routing word goes to the processor's data port. It resets to 0 when a program starts, so a
+        # program that needs a different routing writes it every time
         self.asm_inst({"CMD": "DPORT_WR", "DST": "0", "SRC": "imm", "DATA": str(ROUTE), "TIME": "@0"})
         self.declare_gen(ch=RF, nqz=1)
         self.declare_gen(ch=SPARE, nqz=1)                            # a spare generator is declared like any other
@@ -25,7 +25,7 @@ class TwoTones(AveragerProgramV2):
     def _body(self, cfg):
         late = self.soccfg.cycles2us(2)                              # 2 processor cycles, 4.65 ns
         self.pulse(ch=RF, name="a", t=0.0)
-        self.pulse(ch=SPARE, name="b", t=late)                       # gen 4's commands are 2 cycles late: wait for it
+        self.pulse(ch=SPARE, name="b", t=late)                       # gen 4's commands are 2 cycles late: wait for them
         self.trigger(ros=[RO], t=LATENCY + 0.5)
 
 

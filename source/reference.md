@@ -71,7 +71,7 @@
 | `prog.get_time_param(tag, parname, as_array=False)` | 取整后的时间参数 |
 
 (api-acquire)=
-## 运行和取数
+## 运行和读取数据
 
 | 方法 | 用途 |
 |---|---|
@@ -129,7 +129,7 @@
 
 | 方法 | 用途 |
 |---|---|
-| `get_accumulated(ch, address=0, length=N)` | 累加缓冲，`(N, 2)` int32。每次传输的第 9 个值是错的，用 `read_accumulated` |
+| `get_accumulated(ch, address=0, length=N)` | 累加缓冲区，`(N, 2)` int32。每次传输的第 9 个值是错的，用 `read_accumulated` |
 | `get_decimated(ch, address=0, length=N)` | 波形缓冲，`(N, 2)` int16 |
 | `arm_ddr4(ch, nt, force_overwrite=False)` / `get_ddr4(nt, start=None)` / `clear_ddr4(length=None)` | DDR4 缓冲 |
 | `arm_mr(ch)` / `get_mr(start=None)` | MR 缓冲 |
@@ -146,7 +146,7 @@
 | `rfb_set_gen_filter(gen_ch, fc, bw=1, ftype="bandpass")` / `rfb_set_ro_filter(ro_ch, fc, bw=1, ftype="bandpass")` | 滤波器，GHz <span class="st lib">试验性</span> |
 | `rfb_set_rfadc_attenuator(adc_port, att)` | 芯片内 ADC 衰减，0–27 dB <span class="st lib">试验性</span> |
 | `rfb_set_bias(bias_ch, v)` / `rfb_get_bias(bias_ch)` / `rfb_enable_bias()` / `rfb_disable_bias()` | 8 路偏置，±10 V <span class="st lib">试验性</span> |
-| `rfb_set_dac_rf` / `rfb_set_dac_dc` / `rfb_set_dac_filter` / `rfb_set_adc_rf` / `rfb_set_adc_dc` / `rfb_set_adc_filter` | 同上，按 RF 板的硬件端口编号寻址 <span class="st lib">试验性</span> |
+| `rfb_set_dac_rf` / `rfb_set_dac_dc` / `rfb_set_dac_filter` / `rfb_set_adc_rf` / `rfb_set_adc_dc` / `rfb_set_adc_filter` | 同上，按射频板的硬件端口编号寻址 <span class="st lib">试验性</span> |
 
 ### 数据转换器和时钟
 
@@ -165,7 +165,7 @@
 | 方法 | 需要的模块 |
 |---|---|
 | `config_mux_gen(ch, tones)` | 复用发生器 |
-| `load_weights(ch, data, addr=0)` | 带权重的累加缓冲 |
+| `load_weights(ch, data, addr=0)` | 带权重的累加缓冲区 |
 | `set_iq(ch, f, i, q)` | 恒定 IQ 模块 |
 
 `config_mux_readout` 用于 8 路滤波器组读出，由 `declare_readout` 自动调用。

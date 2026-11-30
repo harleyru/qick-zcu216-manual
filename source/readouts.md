@@ -38,13 +38,13 @@ self.send_readoutconfig(ch=0, name="rx", t=0)                         # 在 t = 
 self.trigger(ros=[0], t=0.94)
 ```
 
-`trigger(ros=None, tts=None, pins=None, t=0, width=None, ddr4=False, mr=False)` 在时刻 `t` 同时启动列出的所有东西：
+`trigger(ros=None, tts=None, pins=None, t=0, width=None, ddr4=False, mr=False)` 在时刻 `t` 同时启动列出的各项：
 
 | 参数 | 启动什么 |
 |---|---|
 | `ros` | 读出通道的窗口 |
 | `pins` | 数字管脚上的脉冲，宽度 `width` |
-| `tts` | 时间标记模块，记录 `width` 这么长 |
+| `tts` | 时间标记模块，记录时长为 `width` |
 | `ddr4` / `mr` | DDR4 / MR 缓冲区开始记录 |
 
 一发里可以触发同一个读出多次，每次得到一个值。
@@ -127,5 +127,5 @@ readout 0–7 的积分结果接到了处理器的输入口（其中可用的是
 
 | | 状态 | 原因 |
 |---|---|---|
-| readout 1 | <span class="st no">不可用</span> | 它的 ADC 口没有子卡 |
+| readout 1 | <span class="st no">不可用</span> | 它的 ADC 端口没有子卡 |
 | 加权积分（`weights=`、`soc.load_weights`） | <span class="st no">不可用</span> | 累加缓冲区没有权重存储 |

@@ -1,6 +1,6 @@
 # Cavity readout
 
-This tutorial sends a probe tone to a microwave cavity (or any two-port device) and reads back the amplitude and phase of the transmitted signal. First run the whole procedure with a loopback cable in place of the cavity, then connect the real device.
+This tutorial sends a probe signal to a microwave cavity (or any two-port device) and reads back the amplitude and phase of the transmitted signal. First run the whole procedure with a loopback cable in place of the cavity, then connect the real device.
 
 ## Wiring
 
@@ -13,7 +13,7 @@ To run the procedure the first time, use a loopback cable with a 15 dB attenuato
 :::{admonition} Check the level before you connect an amplifier
 :class: danger
 
-This manual has no data for the maximum allowed input level of RF In. Check the hardware documentation of the RF board before you connect. When you connect the cavity and the amplifier, start with high attenuation (output 31.75 + 31.75 dB, input 31.75 dB). Reduce the attenuation step by step only after you confirm that the level is within the allowed range. A reading below full scale (about 4840 ADC units) does not prove that the input level is safe, and neither does an `acquire` that raises no `ADCInterruptError`.
+This manual has no data for the maximum allowed input level of RF In. Check the hardware documentation of the RF board before you connect. When you connect the cavity and the amplifier, start with high attenuation (output 31.75 + 31.75 dB, input 31.75 dB). Reduce the attenuation step by step only after you confirm that the level is within the allowed range. A reading below full scale (about 4840 ADC units) does not prove that the input level is safe, and neither does an `acquire` call that raises no `ADCInterruptError`.
 :::
 
 (tutorial-cavity-latency)=
@@ -52,14 +52,14 @@ phase = np.degrees(np.arctan2(iq[1], iq[0]))
 
 - Amplitude and phase are both relative to the generator. The phase includes a fixed offset from the cable delay.
 - The pulse must be longer than the response time of the cavity. Open the window after the signal has settled.
-- Give `ro_ch=` when you define the pulse and `gen_ch=` when you define the readout configuration. Only then are the two frequencies rounded to the same grid point, and the phase you read back does not drift with time. Phase repeatability between program loads is a separate issue; see [Phase repeatability](#phase).
+- Specify `ro_ch=` when you define the pulse and `gen_ch=` when you define the readout configuration. Only then are the two frequencies rounded to the same grid point, and the phase you read back does not drift with time. Phase repeatability between program loads is a separate issue; see [Phase repeatability](#phase).
 
 **Expected result**: with the loopback cable and the attenuation settings above, the amplitude is about 890. When you run it repeatedly, the amplitude stays almost the same. The phase is different after every program load unless you use [phase alignment](#phase).
 
 (tutorial-cavity-sweep)=
 ## Step 3: frequency sweep
 
-Let the instrument sweep the probe frequency itself. The generator frequency and the readout frequency change together. Before you run, change `latency` in the `cfg` of the example to the value measured in step 1. The window starts at `latency + settle`, has the length `window`, and must lie completely inside the probe pulse (length `pulse`). All units are µs:
+Let the instrument sweep the probe frequency itself. The generator frequency and the readout frequency change together. Before running the program, change `latency` in the example's `cfg` to the value measured in step 1. The window starts at `latency + settle`, has the length `window`, and must lie completely inside the probe pulse (length `pulse`). All units are µs:
 
 ```{literalinclude} ../examples_en/spectroscopy.py
 :language: python
@@ -92,7 +92,7 @@ The noise of a single trace is much larger than that of the integrated readout (
 (tutorial-cavity-combined)=
 ## Step 5: combine with spin-control pulses
 
-The probe tone sent to the cavity, the microwave drive for the spins, and the laser gate can be written in the same program and scheduled by the same processor:
+The probe signal sent to the cavity, the microwave drive for the spins, and the laser gate can be written in the same program and scheduled by the same processor:
 
 ```python
 def _body(self, cfg):
@@ -102,7 +102,7 @@ def _body(self, cfg):
     self.trigger(ros=[0], t=15.2 + SKEW + cfg["latency"] + cfg["settle"])
 ```
 
-The `t` in the code is the time of the command. gen 4 and gen 5 are on the same RF Out daughter card and use the same clock, so commands at the same time are output at the same time. When you time them relative to the laser gate (DC out), send both RF commands later by `SKEW` (about 22 ns, see [Pulse sequences](#tutorial_sequence)), and delay the readout-window trigger by the same amount.
+The `t` in the code is the time of the command. gen 4 and gen 5 are on the same RF Out daughter card and use the same clock, so commands at the same time are output at the same time. When you time them relative to the laser gate (DC out), send both RF commands later by `SKEW` (about 22 ns; see [Pulse sequences](#tutorial_sequence)), and delay the readout-window trigger by the same amount.
 
 (tutorial-cavity-multi)=
 ## Read several frequencies at the same time
@@ -111,5 +111,5 @@ The `t` in the code is the time of the command. gen 4 and gen 5 are on the same 
 
 To read several cavities at the same time:
 
-- **Receive**: connect the signal to RF in 1 and use readout 2–9. Set one frequency for each channel (bandwidth 38.4 MHz), see [8-channel filter-bank (PFB) readout](#readouts-pfb).
+- **Receive**: connect the signal to RF in 1 and use readout 2–9. Set one frequency for each channel (bandwidth 38.4 MHz); see [8-channel filter-bank (PFB) readout](#readouts-pfb).
 - **Transmit**: gen 4–7 each send one frequency, combined externally, so at most 4 probe frequencies are sent at the same time. The 8 receive channels do not increase the number of transmitted frequencies.

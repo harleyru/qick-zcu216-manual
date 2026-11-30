@@ -7,7 +7,7 @@ Normally one generator drives one RF output, which carries one frequency at a ti
 
 The functions on this page need the firmware `2026-11-30_216_tprocv2r26_rfbv2_v6tile1_palign_sum_a`. To obtain and install it, see [Firmware and maintenance](#maintenance-multitone). With the firmware the rest of this manual describes, gen 0–3 have no output.
 
-Below, the firmware the rest of this manual describes is called the **base firmware**. With the multi-tone firmware everything else in the manual applies as written; only a few numbers differ, see [Differences from the base firmware](#multitone-diff).
+Below, the firmware the rest of this manual describes is called the **base firmware**. With the multi-tone firmware everything else in the manual applies as written; only a few numbers differ (see [Differences from the base firmware](#multitone-diff)).
 :::
 
 (multitone-how)=
@@ -47,9 +47,9 @@ Below, the firmware the rest of this manual describes is called the **base firmw
 (multitone-use)=
 ## Steps
 
-1. **Write the routing word.** At the start of `_initialize`, write the routing word to the processor's data port with one instruction, then move the time reference by 1 µs so that the word is in effect before the first pulse.
+1. **Write the routing word.** At the start of `_initialize`, write the routing word to the processor's data port with one instruction, and then move the time reference 1 µs later so that the word is in effect before the first pulse.
 2. **Declare and define.** Call `declare_gen` and `add_pulse` for the spare generator as you do for gen 4–7, without `mixer_freq`.
-3. **Play.** Use `pulse(ch=..., name=..., t=...)`. To start together with a pulse of gen 4, write the time of the spare generator 2 processor cycles later, see [Timing and phase](#multitone-timing).
+3. **Play.** Use `pulse(ch=..., name=..., t=...)`. To start together with a pulse of gen 4, write the time of the spare generator 2 processor cycles later; see [Timing and phase](#multitone-timing).
 
 ```{literalinclude} ../examples_en/multitone.py
 :language: python
@@ -75,7 +75,7 @@ route = 0 | (0 << 2) | (1 << 4) | (1 << 6)      # gen 0 and 1 are added to RF ou
 self.asm_inst({"CMD": "DPORT_WR", "DST": "0", "SRC": "imm", "DATA": str(route), "TIME": "@0"})
 ```
 
-- **The routing word is back at 0 every time a program starts**, that is, all four spare generators are added to RF out 0. For another routing, every program must write the word itself.
+- **The routing word resets to 0 every time a program starts**; that is, all four spare generators are added to RF out 0. For another routing, every program must write the word itself.
 - The routing word must not change while pulses are playing. Write it once at the start of the program; do not change it in the middle of a sequence.
 - Several spare generators can be routed to the same output; one spare generator goes to one output only.
 - Routing to RF out 1–3 <span class="st lib">Experimental</span>: it is confirmed that a signal routed to another output disappears from RF out 0; that it appears on RF out 1–3 has not been checked with a signal.
@@ -90,7 +90,7 @@ self.asm_inst({"CMD": "DPORT_WR", "DST": "0", "SRC": "imm", "DATA": str(route), 
 (multitone-timing)=
 ## Timing and phase
 
-**To line up with gen 4, play 2 processor cycles later.** On their way, the commands the processor sends to gen 4 pass through one more block (gen 4 shares one output port of the processor with the configuration of the readout channels). They arrive 2 processor cycles, 4.65 ns, later than the commands to the other generators. So of two pulses written at the same time, the one of the spare generator comes out about 4.65 ns before the one of gen 4. Write the time of the spare generator 2 cycles later and the two start together:
+**To line up with gen 4, play 2 processor cycles later.** On their way, the commands the processor sends to gen 4 pass through one more block (gen 4 shares one output port of the processor with the configuration of the readout channels). They arrive 2 processor cycles, 4.65 ns, later than the commands to the other generators. So of two pulses written at the same time, the pulse from the spare generator comes out about 4.65 ns before the one from gen 4. Write the time of the spare generator 2 cycles later and the two start together:
 
 ```python
 late = self.soccfg.cycles2us(2)                  # 2 processor cycles
@@ -100,9 +100,9 @@ self.pulse(ch=0, name="b", t=t0 + late)
 
 Between spare generators this correction is not needed. The commands to gen 5–7 do not pass through that block either, so by design they do not need it; this has not been checked with a signal.
 
-**After the correction the two can still be one generator clock cycle apart.** When a command passes from the processor clock (430.08 MHz) to the generator clock (599.04 MHz), the generator clock cycle it lands in depends on where it falls in the 65.1 ns common period of the two clocks (see [Clocks and time quantization](#clocks-common)). The two groups of generators each have their own conversion circuit, and the two decide slightly differently: for about four fifths of the times the two pulses start in the same cycle, for the rest the spare generator is one cycle, 1.669 ns, late.
+**After the correction the two can still be one generator clock cycle apart.** When a command passes from the processor clock (430.08 MHz) to the generator clock (599.04 MHz), the generator clock cycle it lands in depends on where it falls in the 65.1 ns common period of the two clocks (see [Clocks and time quantization](#clocks-common)). The two groups of generators each have their own conversion circuit, and the two decide slightly differently: for about four fifths of the time the two pulses start in the same cycle; for the rest, the spare generator is one cycle (1.669 ns) late.
 
-**The phase relation is set by the phase reset.** The oscillator inside a generator runs all the time, and the phase of a pulse is added to it. To give two generators a definite phase relation, play a zero-amplitude `phrst=1` pulse on each of them; the pulses after that carry no `phrst`. Offset the reset pulses in the same way: write the one of the spare generator 2 processor cycles later than the one of gen 4. With one reset at the start of the program, the phase relation between the two generators stays the same for the whole run; the one-cycle difference described above only moves the envelope of the individual pulses.
+**The phase relation is set by the phase reset.** The oscillator inside a generator runs all the time, and the phase of a pulse is added to it. To give two generators a definite phase relation, play a zero-amplitude `phrst=1` pulse on each of them; the pulses after that carry no `phrst`. Offset the reset pulses in the same way: write the pulse for the spare generator 2 processor cycles later than the one for gen 4. With one reset at the start of the program, the phase relation between the two generators stays the same for the whole run; the one-cycle difference described above only moves the envelope of the individual pulses.
 
 :::{admonition} The phase-alignment preamble and the spare generators
 :class: note
@@ -123,16 +123,16 @@ The multi-tone firmware reports exactly the same channels as the base firmware, 
 | gen 0–3 | No output | Added to the RF outputs, RF out 0 by default |
 | Data port of the processor | Not used | Routing word |
 
-- Subtract 10 ns from a compensation between RF and DC that is written into a program as a fixed number.
+- Subtract 10 ns from any fixed time compensation between RF and DC written into a program.
 - After changing the firmware, [calibrate the alignment shift](#phase-shift) again, as always.
 - Anything that used to be played on gen 0–3 had no output. Now it appears on RF out 0.
-- If a daughter card is installed in DAC slot 0 later, gen 0–3 come out of that card and of the RF output they are routed to.
+- If a daughter card is installed in DAC slot 0 later, gen 0–3 come out of both that card and the RF output they are routed to.
 
 For the measured figures, see [Specifications](#specs-multitone).
 
 (multitone-limits)=
 ## Notes
 
-- When you look at a signal with several frequencies through RF In, the receive chain affects the height of the lines and adds intermodulation products, see [Amplitude jumps in the RF readout](#trouble-rfin). To judge the linearity of the output itself, look at the RF output directly with a spectrum analyzer or an oscilloscope.
-- The frequency step, the shortest pulse and the envelope memory of each spare generator are the same as for gen 4–7, see [Signal generators](#generators-int4).
+- When you look at a signal with several frequencies through RF In, the receive chain affects the height of the lines and adds intermodulation products; see [Amplitude jumps in the RF readout](#trouble-rfin). To judge the linearity of the output itself, look at the RF output directly with a spectrum analyzer or an oscilloscope.
+- The frequency step, the shortest pulse and the envelope memory of each spare generator are the same as for gen 4–7; see [Signal generators](#generators-int4).
 - The four spare generators each have their own envelope memory; they do not use that of the RF generators.

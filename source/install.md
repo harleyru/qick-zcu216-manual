@@ -36,9 +36,9 @@ python -m pip install "numpy==1.26.*" "qick[full]==0.2.422"
 | 目录 | 内容 |
 |---|---|
 | `examples/` | 手册里的示例程序（注释是英文的同一套示例在 `examples_en/`）。每个文件都假定 `soccfg` 已经存在，并以 `prog = ...` 结尾 |
-| `helpers/` | 辅助模块 `readback.py`（取数）和 `align_scan.py`（对齐偏移校准），以及设备配置文件 `zcu216_soccfg.json`。源码见[附录](#helpers) |
+| `helpers/` | 辅助模块 `readback.py`（读取数据）和 `align_scan.py`（对齐偏移校准），以及设备配置文件 `zcu216_soccfg.json`。源码见[附录](#helpers) |
 
-手册里的相对路径（`examples/...`、`helpers/...`）都假定 Python 的当前工作目录是放这两个目录的地方。在别的目录下运行时，换成实际的路径。
+手册里的相对路径（`examples/...`、`helpers/...`）都假定 Python 的当前工作目录是这两个目录所在的目录。在别的目录下运行时，换成实际的路径。
 
 用到辅助模块时，把 `helpers` 目录加进搜索路径：
 

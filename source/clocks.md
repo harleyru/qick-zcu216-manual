@@ -7,9 +7,9 @@
 
 所有时钟都锁在 245.76 MHz 的参考上。
 
-| 时钟 | 频率 | 周期 | 谁在用 |
+| 时钟 | 频率 | 周期 | 用于 |
 |---|---|---|---|
-| 处理器时间时钟 | 430.08 MHz | 2.325 ns | tProc 的时间表；DC Out 发生器（gen 12–15） |
+| 处理器时间时钟 | 430.08 MHz | 2.325 ns | tProc 的时间线；DC Out 发生器（gen 12–15） |
 | 处理器执行时钟 | 215.04 MHz | 4.650 ns | tProc 执行指令 |
 | RF 发生器时钟 | 599.04 MHz | 1.669 ns | gen 4–7（以及没有子卡的 gen 0–3） |
 | 读出时钟 | 307.2 MHz | 3.255 ns | 所有读出通道、时间标记模块 |
@@ -78,4 +78,4 @@ soccfg.us2cycles(1.0, ro_ch=0)        # 1 µs = 307 个读出周期
 
 <span class="st lib">试验性</span>
 
-`soc.set_all_clks(clk_output, external_clk)` 可以改用 J11 上的 10 MHz 外参考，或在 J10 上输出 245.76 MHz。它会重新加载固件，影响和[重启 qick-server](#maintenance-restart) 相同。本手册的指标都是用板载参考测得的。
+`soc.set_all_clks(clk_output, external_clk)` 可以改用 J11 上的 10 MHz 外部参考时钟，或在 J10 上输出 245.76 MHz。它会重新加载固件，影响和[重启 qick-server](#maintenance-restart) 相同。本手册的指标都是用板载参考测得的。

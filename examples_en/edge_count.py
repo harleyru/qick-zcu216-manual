@@ -1,6 +1,6 @@
 from qick.asm_v2 import AveragerProgramV2
 
-GEN, RO = 12, 10                     # DC out 0 -> DC in 0 (loopback cable; in real use DC in 0 goes to the detector)
+GEN, RO = 12, 10                     # DC out 0 -> DC in 0 (loopback cable; in real use DC in 0 connects to the detector)
 TICK = 1 / 430.08                    # one tProc cycle, µs
 
 

@@ -10,13 +10,13 @@ The two ports of the DC In daughter card are intended for "one pulse per event" 
 :::{admonition} Check the signal level before you connect a detector
 :class: danger
 
-This manual has no data on the maximum allowed input level of DC In. Before you connect, consult the hardware documentation of the RF board, verify that the detector’s peak pulse voltage under the actual load (including overshoot) is within the specified input limit, and add attenuation if necessary. The examples in the manual use 0.19 V pulses; this is not the input limit.
+This manual has no data on the maximum allowed input level of DC In. Before you connect a detector, consult the hardware documentation of the RF board, verify that the detector's peak pulse voltage under the actual load (including overshoot) is within the specified input limit, and add attenuation if necessary. The examples in the manual use 0.19 V pulses; this is not the input limit.
 :::
 
 (counting-edge)=
 ## Edge counting
 
-Declare a readout channel with `edge_counting=True`, and inside the window it no longer integrates; instead it counts the number of times the signal crosses the threshold.
+When you declare a readout channel with `edge_counting=True`, it no longer integrates inside the window; instead, it counts the number of times the signal crosses the threshold.
 
 ```{literalinclude} ../examples_en/edge_count.py
 :language: python
@@ -62,11 +62,11 @@ Steps to set the thresholds:
 (counting-rules)=
 ### Rules of use
 
-- **Write commands in time order.** First `trigger` to open the window, then write the pulses that come after it.
-- **Read the data with `read_accumulated`**, not the return value of `acquire`; for the reason, see [Get the data of every shot](#acquire-raw).
+- **Write commands in time order.** First call `trigger` to open the window, then write the pulses that come after it.
+- **Read the data with `read_accumulated`**, not from the return value of `acquire`; for the reason, see [Get the data of every shot](#acquire-raw).
 - **The processor cannot read the result of readout 10.** The counter counts the pulses in each window on the board, but the timing processor cannot read this result: you cannot add up the counts of the windows on the board or use them for a conditional jump; only the PC can read them back.
 - The count of each window is a 32-bit value.
-- You can open several windows in one shot; each one counts separately. Leave a gap of 4 samples between adjacent windows, see [Window gap](#trouble-gap).
+- You can open several windows in one shot; each one counts separately. Leave a gap of 4 samples between adjacent windows; see [Window gap](#trouble-gap).
 
 For the performance, see [Specifications](#specs-dcin): pulses 7 ns apart are resolved, and all 200 pulses in one window are counted.
 
@@ -111,7 +111,7 @@ soc.tt_disarm(0)
 | `interp` | Number of interpolation bits, 0–4 |
 | `deadtime` | Dead time, 5–255 clock cycles (3.255 ns per cycle). The value is a compromise between two limits: too short, and one pulse triggers twice; too long, and adjacent events are missed |
 
-`mem` of `tt_readmem(blk, mem)`:
+Values of `mem` in `tt_readmem(blk, mem)`:
 
 | `mem` | Contents |
 |---|---|
@@ -138,4 +138,4 @@ When a memory is full, a warning says that data may be lost.
 | Data you get | One count per window | Full arrival-time histogram |
 | Time trace of the fluorescence | Move the window position point by point | Obtained directly |
 
-With an external time tagger, give it a sync signal from the digital pins (SPARE 0–3), see [Digital pins](#tproc-pins).
+With an external time tagger, give it a sync signal from the digital pins (SPARE 0–3); see [Digital pins](#tproc-pins).

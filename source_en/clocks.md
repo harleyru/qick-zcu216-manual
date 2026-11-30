@@ -35,7 +35,7 @@ The clocks form several groups. Within a group the phase relationship is fixed:
 | Digital pin pulse width | 2.325 ns | — (default 10 cycles, about 23 ns) |
 | Carrier frequency | RF: 9584.64 MHz / 2³² ≈ 2.2 Hz | — |
 
-The length of a rectangular pulse (`const`) is limited to 65535 generator cycles (about 109 µs for RF, about 152 µs for DC). A pulse with an envelope is limited by the envelope memory depth. For a longer output, use periodic mode or play the output in segments, see [Signal generators](#generators-modes).
+The length of a rectangular pulse (`const`) is limited to 65535 generator cycles (about 109 µs for RF, about 152 µs for DC). A pulse with an envelope is limited by the envelope memory depth. For a longer output, use periodic mode or play the output in segments; see [Signal generators](#generators-modes).
 
 ```python
 soccfg.us2cycles(0.1)                 # 0.1 µs = 43 processor cycles
@@ -47,7 +47,7 @@ soccfg.us2cycles(1.0, ro_ch=0)        # 1 µs = 307 readout cycles
 (clocks-common)=
 ## The common period of 65.1 ns
 
-The edges of three clocks coincide once every 65.104 ns:
+The edges of the three clocks below coincide once every 65.104 ns:
 
 | Clock | Cycles in one common period |
 |---|---|
@@ -60,7 +60,7 @@ This causes two effects that you can observe:
 - **Jitter of the pulse start.** The processor issues commands on its own clock grid, and the RF generator executes a command only at its next clock edge. The start of an RF pulse is therefore quantized to the clock edges of the RF generator, and is up to one RF clock cycle (1.67 ns) later than the set time. The size of the deviation depends on the position of the command time relative to the RF clock edge.
 - **28 start states.** The moment at which the PC starts the processor is unrelated to these clocks, so the time zero of the processor falls at random on one of the 28 cycles. In each state the delay with which the RF generator receives a command is different, and so is the carrier phase. At 2.87 GHz, this amounts to a random phase on every load.
 
-The phase-alignment module in the firmware solves the second problem, see [Phase repeatability](#phase).
+The phase-alignment module in the firmware solves the second problem; see [Phase repeatability](#phase).
 
 :::{admonition} Make the start deviation the same in every period
 :class: note

@@ -48,7 +48,7 @@ class XY8(QickProgramV2):
             self.pulse(ch=5, name=axis, t=(PITCH // 2 + k * PITCH) * TICK)
         self.delay(8 * PITCH * TICK)
         self.close_loop()
-        self.pulse(ch=5, name="x90", t=0.0)              # half a spacing after the last π
+        self.pulse(ch=5, name="x90", t=0.0)              # half the pulse spacing after the last π
         self.delay(period * TICK - MW_AT - SKEW - block * TICK)
         self.close_loop()
         self.close_loop()

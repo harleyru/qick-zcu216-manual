@@ -3,7 +3,7 @@
     python -X utf8 tools/build.py            html/zh, html/en, html/index.html, single/zh, single/en, artifact/
 
 html/     the multi-page site: Chinese in html/zh (from source/), English in html/en (from source_en/);
-          html/index.html sends the browser to the Chinese edition. Every page has a language button at the
+          html/index.html sends the browser to the English edition. Every page has a language button at the
           top right that opens the same page of the other edition.
 single/   the single-page builds that tools/make_artifact.py turns into one page for publishing.
 """
@@ -17,9 +17,10 @@ EDITIONS = (("zh", "source"), ("en", "source_en"))
 SINGLE = ["-D", "html_theme_options.collapse_navigation=0", "-D", "html_theme_options.navigation_depth=2"]
 
 REDIRECT = """<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>QICK ZCU216 使用手册</title>
-<meta http-equiv="refresh" content="0; url=zh/index.html"></head>
-<body><p><a href="zh/index.html">中文</a> · <a href="en/index.html">English</a></p></body></html>
+<html lang="en"><head><meta charset="utf-8"><title>QICK ZCU216 User Manual</title>
+<link rel="canonical" href="en/index.html">
+<meta http-equiv="refresh" content="0; url=en/index.html"></head>
+<body><p><a href="en/index.html">English</a> · <a href="zh/index.html">中文</a></p></body></html>
 """
 
 

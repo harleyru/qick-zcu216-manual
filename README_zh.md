@@ -2,16 +2,15 @@
 
 [English](README.md) | **中文**
 
-**在线阅读：<https://quantru.org/qick-zcu216-manual/zh/>**（英文版：<https://quantru.org/qick-zcu216-manual/en/>；GitHub Pages 上也有一份：<https://harleyru.github.io/qick-zcu216-manual/>）
+**在线阅读：<https://quantru.org/qick-zcu216-manual/zh/>**。英文版见 <https://quantru.org/qick-zcu216-manual/en/>，GitHub Pages 镜像见 <https://harleyru.github.io/qick-zcu216-manual/>。
 
-QICK 机箱（ZCU216 + RF 板 v2）在固件 `2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c` 上的使用手册：
-怎样连接、怎样写脉冲程序、怎样取回数据，以及典型的技术指标。
+这是运行固件 `2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c` 的 QICK 机箱（ZCU216 + RF 板 v2）使用手册，内容包括如何连接、如何编写脉冲程序、如何取回数据，以及典型技术指标。
 
-手册是给所有使用这版固件的人看的。这个库里不放某一台设备、某一个实验室的路径、地址、私有工具和测试过程。
+手册面向这版固件的所有用户。这个库里不放某一台设备或某一个实验室的路径、地址、私有工具和测试过程。
 
-手册有中文和英文两个版本，中文版是母本。每一页右上角有语言按钮，点一下打开另一种语言的同一页。
+手册有中文和英文两个版本，中文版是母本。每一页右上角有语言按钮，点一下就能打开另一种语言的同一页。
 
-手册用 Sphinx 和 Read the Docs 主题生成，和仪器厂商的在线手册是同一套模板。网站发布在 https://quantru.org/qick-zcu216-manual/（我们自己的服务器，每次推送到 main 后自动重建），GitHub Pages 上另有镜像 https://harleyru.github.io/qick-zcu216-manual/（由 `.github/workflows/pages.yml` 自动构建）；本地构建后打开 `html/index.html`。
+手册用 Sphinx 和 Read the Docs 主题生成，和仪器厂商的在线手册是同一套模板。网站发布在 <https://quantru.org/qick-zcu216-manual/>（我们自己的服务器，每次推送到 main 后自动重建），GitHub Pages 上另有镜像 <https://harleyru.github.io/qick-zcu216-manual/>（由 `.github/workflows/pages.yml` 自动构建）。本地构建后打开 `html/index.html`。
 
 ## 目录
 
@@ -31,40 +30,39 @@ notes/translation_brief.md   翻译的规则和术语表
 
 ## 生成
 
-需要 `sphinx`、`sphinx_rtd_theme`、`myst-parser`。
+生成文档需要 `sphinx`、`sphinx_rtd_theme` 和 `myst-parser`。
 
 ```powershell
 python -X utf8 tools/build.py
 ```
 
-它生成 `html/zh`、`html/en`（多页网站）、`single/zh`、`single/en`（单页版）和 `artifact/qick-zcu216-manual.html`（发布用的合并单页）。构建有任何警告都算失败。
+该命令生成多页网站 `html/zh` 和 `html/en`、单页版 `single/zh` 和 `single/en`，以及用于发布的合并单页 `artifact/qick-zcu216-manual.html`。构建有任何警告都算失败。
 
 ## 写法
 
-- 章节层级在 `source/index.md` 和各部分的索引页（`getting_started.md`、`hardware.md`、`tutorials.md`、`api.md`、`guides.md`）的 `toctree` 里。
+- `source/index.md` 和各部分索引页（`getting_started.md`、`hardware.md`、`tutorials.md`、`api.md`、`guides.md`）中的 `toctree` 定义了章节层级。
 - 提示框：`:::{note}`、`:::{warning}`、`:::{danger}`，带标题的写成 `:::{admonition} 标题` 加一行 `:class: warning`。
-- 锚点：标题前一行写 `(名字)=`，引用写 `[文字](#名字)`；引用整页写 `[文字](#文件名)`。
-- 正文面向所有读者：不写日期、不写"本机实测"、不写排查过程，不写本地路径、IP 地址和私有工具。数值进"技术指标"；测量的过程和某一台设备的环境不进这个库。
-- 状态标记只有两种：`<span class="st lib">试验性</span>`（接口可调用，结果没有用信号核对）和 `<span class="st no">不可用</span>`。验证过的功能不加标记。
-- 正文里给读者的代码要能照着运行：发布前在设备上实际运行一遍。
-- 示例代码放在 `examples/`，正文里用 `literalinclude` 引用，这样手册里的代码就是被编译和运行过的那一份。
+- 定义锚点时在标题前一行写 `(名字)=`。引用锚点写 `[文字](#名字)`，引用整页写 `[文字](#文件名)`。
+- 正文面向所有读者，不写日期、“本机实测”、排查过程、本地路径、IP 地址和私有工具。具体数值放进“技术指标”，测量过程和单台设备的环境不入库。
+- 状态标记只有 `<span class="st lib">试验性</span>` 和 `<span class="st no">不可用</span>` 两种，前者表示接口可调用但结果没有用信号核对。验证过的功能不加标记。
+- 正文里给读者的代码必须能照原样运行，发布前要在设备上实际跑一遍。
+- 示例代码放在 `examples/`，正文里用 `literalinclude` 引用，保证手册里的代码就是编译并运行过的那一份。
 
 ## 两种语言
 
-- 先改中文版（`source/`、`examples/`），再把同样的改动写进英文版（`source_en/`、`examples_en/`）。两边的文件名、锚点和章节顺序保持一致，语言按钮靠同名的页面互相跳转。
-- 英文的用词按 `notes/translation_brief.md` 里的术语表。
-- 英文版里 `literalinclude` 指向 `../examples_en/`；`helpers/` 的注释本来就是英文，两个版本共用。
+- 先改中文版（`source/` 和 `examples/`），再把同样的改动同步到英文版（`source_en/` 和 `examples_en/`）。两边的文件名、锚点和章节顺序都要一致，语言按钮靠同名页面互相跳转。
+- 英文用词遵循 `notes/translation_brief.md` 里的术语表。
+- 英文版里的 `literalinclude` 指向 `../examples_en/`。`helpers/` 的注释本来就是英文，两个版本共用。
 
 ## 中文搜索
 
-Sphinx 自带的中文搜索需要 jieba 分词库，而且它生成的脚本在浏览器里会出错（Sphinx 9.0.4）。`conf.py` 里定义了一个替代方案：
-按相邻两个汉字建索引，查询时同样切分。方法名等英文词按英文处理。
+Sphinx 自带的中文搜索依赖 jieba 分词库，生成的脚本在浏览器里会报错（Sphinx 9.0.4）。`conf.py` 里改用另一套方案，按相邻两个汉字建索引，查询时做同样切分，方法名等英文词仍按英文处理。
 
 ## 修改之后
 
 - 运行 `check_examples.py`，确认全部示例仍然能编译。
-- 改了给读者的代码，或固件换了之后：在设备上把这些代码实际运行一遍，按结果更新"技术指标"。
-- 固件换了之后先重新生成 `helpers/zcu216_soccfg.json`，方法见手册的"固件与维护"。
+- 改了给读者的代码或更换固件后，在设备上把这些代码实际运行一遍，按结果更新“技术指标”。
+- 更换固件后先按手册“固件与维护”一章的方法重新生成 `helpers/zcu216_soccfg.json`。
 
 ## 作者与授权
 
@@ -75,7 +73,7 @@ Sphinx 自带的中文搜索需要 jieba 分词库，而且它生成的脚本在
 
 ## 免责声明
 
-- 手册按"现状"提供，不作任何担保。技术指标是在一台设备上测得的典型值，不是保证值。
+- 手册按“现状”提供，不作任何担保。技术指标是在一台设备上测得的典型值，不是保证值。
 - 适用固件是基于 QICK 自行构建的版本，不属于 QICK 官方发布。需要的话请联系 Shihao Ru（shihao.ru@ntu.edu.sg）获取。
 - 手册没有 RF In 和 DC In 最大输入电平的数据。接外部器件前先查 RF 板的硬件文档，并从大衰减开始。
-- QICK、ZCU216、AMD、Xilinx、Read the Docs 等名称属于各自的所有者；本手册与这些机构没有关联，也没有经过它们的认可。
+- QICK、ZCU216、AMD、Xilinx、Read the Docs 等名称属于各自的所有者。本手册与这些机构没有关联，也没有经过它们的认可。

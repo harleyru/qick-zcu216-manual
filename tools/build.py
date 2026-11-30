@@ -8,6 +8,7 @@ html/     the multi-page site: Chinese in html/zh (from source/), English in htm
 single/   the single-page builds that tools/make_artifact.py turns into one page for publishing.
 """
 import os
+import re
 import subprocess
 import sys
 
@@ -29,11 +30,34 @@ def sphinx(builder, source, out, extra=()):
     return subprocess.run(cmd, cwd=HERE).returncode
 
 
+def fix_single_links(path):
+    """singlehtml writes a link to a label in another chapter as "#document-<page>#<label>", which no browser
+    can follow (two fragments). Point it at "#<label>", which exists on the single page, and fail if any
+    in-page link still has no target. Returns the number of links that were repaired."""
+    with open(path, encoding="utf-8") as fh:
+        html = fh.read()
+    ids = set(re.findall(r'\bid="([^"]+)"', html))
+
+    def repl(m):
+        label = m.group(2)
+        return f'href="#{label}"' if label in ids else m.group(0)
+
+    html, n = re.subn(r'href="#(document-[^"#]+)#([^"]+)"', repl, html)
+    missing = sorted({h for h in re.findall(r'href="#([^"]+)"', html) if h not in ids})
+    if missing:
+        raise SystemExit(f"{path}: links without a target: {missing[:10]}")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(html)
+    return n
+
+
 def main():
     failed = 0
     for lang, source in EDITIONS:
         failed += sphinx("html", source, os.path.join("html", lang))
         failed += sphinx("singlehtml", source, os.path.join("single", lang), SINGLE)
+        n = fix_single_links(os.path.join(HERE, "single", lang, "index.html"))
+        print(f"single/{lang}: repaired {n} cross-chapter links", flush=True)
     with open(os.path.join(HERE, "html", "index.html"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(REDIRECT)
     if failed:

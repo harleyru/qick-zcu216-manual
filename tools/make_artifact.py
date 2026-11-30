@@ -107,7 +107,9 @@ def main():
     js = "\n".join("<script>\n" + read("zh/" + s).replace("</script", "<\\/script") + "\n</script>" for s in scripts)
     docs = "\n".join(f'<div class="lang-doc" data-lang="{lang}"{"" if lang == "zh" else " hidden"}>\n{body_of(lang)}\n</div>'
                      for lang in LANGS)
-    out = (f"<title>{title}</title>\n"
+    # the charset first: opened as a local file (no HTTP charset) the browser only looks in the first 1024 bytes
+    out = ('<meta charset="utf-8">\n'
+           f"<title>{title}</title>\n"
            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700'
            '&family=Roboto+Slab:wght@400;700&display=swap">\n'
            f"<style>\n{css}\n</style>\n{js}\n"

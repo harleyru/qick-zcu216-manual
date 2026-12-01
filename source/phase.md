@@ -37,7 +37,7 @@
 
 哪些位置可用由固件的这一次加载决定，所以**每次重启 qick-server 后都要重新校准**。重启后先等几分钟再校准，因为刚重启时各时钟之间的相位还在漂移。
 
-**接线**：射频回环线（RF out 0 经 15 dB 衰减器到 RF in 0）。
+**接线**：射频回环线（RF out 0 经 45 dB 衰减器到 RF in 0）。
 
 ```python
 from align_scan import scan_shifts, choose_shift      # helpers/align_scan.py

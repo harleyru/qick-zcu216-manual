@@ -101,7 +101,7 @@
 
 | 标记 | 含义 | 包括 |
 |---|---|---|
-| <span class="st lib">试验性</span> | 接口可以调用，但结果没有用信号核对过。正式使用前，先在你的接线和参数下验证 | [8 路滤波器组读出](#readouts-pfb)（RF in 1）、[时间标记模块](#counting-tagger)（DC in 1）、[外部触发启动](#tproc-external)、[偏置电压输出](#rfboard-bias)、[外参考时钟](#clocks-ref)、[寄存器和数据存储指令](#tproc-registers)、旁路以外的[滤波器](#rfboard-filter)设置 |
+| <span class="st lib">试验性</span> | 接口可以调用，但结果没有用信号核对过。正式使用前，先在你的接线和参数下验证 | [时间标记模块](#counting-tagger)（DC in 1）、[外部触发启动](#tproc-external)、[偏置电压输出](#rfboard-bias)、[外参考时钟](#clocks-ref)、[寄存器和数据存储指令](#tproc-registers)、RF Out 上旁路以外的[滤波器](#rfboard-filter)设置 |
 | <span class="st no">不可用</span> | 这版固件没有这个模块，或本手册对应的硬件配置没有装相应的子卡 | 8 路复用发生器、gen 0–3 和 gen 8–11、readout 1、加权积分、恒定 IQ 输出、跨固件重载的相位保持 |
 
 (overview-limits)=

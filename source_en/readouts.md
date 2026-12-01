@@ -93,7 +93,7 @@ It returns I and Q for every sample in the window at 307.2 MS/s (3.255 ns per po
 | Several shots or several triggers | `(shots × triggers, points, 2)` |
 
 - The decimated buffer holds 4096 points (13.33 µs in total). Samples per window × triggers per shot × total shots in one round (including every sweep point) must not exceed 4096 points. For longer records, use the [DDR4 buffer](#buffers-ddr4).
-- A single trace is much noisier than an integrated readout. In loopback, the signal is about 890 ADC units and the noise is about 180 ADC units per point.
+- A single trace is much noisier than an integrated readout. In loopback, the signal is about 1210 ADC units and the noise is about 110 ADC units per point.
 
 :::{admonition} Averaging over rounds loses amplitude
 :class: warning
@@ -104,9 +104,7 @@ Setting `rounds=N` sums and averages the traces from N runs. Because each run st
 (readouts-pfb)=
 ## 8-channel filter-bank (PFB) readout
 
-<span class="st lib">Experimental</span> The example below runs and returns data, but the readings have not been checked against a signal yet.
-
-readout 2–9 share RF in 1. The filter bank splits the input by frequency into several sub-bands. Each readout selects one frequency with a 38.4 MHz bandwidth, so you can read 8 frequencies at the same time.
+readout 2–9 share RF in 1. The filter bank splits the input into 64 channels whose centers are 19.2 MHz apart. Each readout takes the channel nearest to its frequency and mixes it down to zero frequency with its own local oscillator, giving data at 38.4 MS/s. The 8 readouts can read 8 frequencies at the same time.
 
 ```{literalinclude} ../examples_en/pfb.py
 :language: python
@@ -114,8 +112,13 @@ readout 2–9 share RF in 1. The filter bank splits the input by frequency into 
 ```
 
 - The PC sets the frequency of this readout type when loading the program. You cannot change or sweep it while the program runs.
-- Two frequencies in the same sub-band raise an error, and two frequencies at the boundary between adjacent sub-bands trigger a crosstalk warning. You can check for collisions beforehand with `soccfg.check_pfb_collisions()`.
+- Each channel is flat within 9.6 MHz of its center, and frequencies more than 19.2 MHz from the center are attenuated by at least 75 dB (computed from the filter coefficients in the firmware). Two frequencies must fall in different channels, and neither may lie within 19.2 MHz of the center of the other's channel. Frequencies more than 28.8 MHz apart always meet this condition. Frequencies fold with a period of 1228.8 MHz, so two frequencies far apart can still land in the same channel. `soccfg.check_pfb_collisions()` warns when frequencies land in the same channel or are too close together, but it does not raise an error.
+- The readout local oscillator runs continuously from the moment the firmware loads, and a program cannot reset its phase. So do not reset a generator's phase in every shot, or every shot will read a different phase. If the generators are not reset anywhere in the program, the phase you read stays the same after you reload the program. After a generator reset, the phase is random, except at multiples of 599.04 MHz.
+- Set the input attenuation of RF in 1 to 31.75 dB. The reading is then proportional to the signal up to about 6000 ADC units (see [Troubleshooting](#trouble-rfin)).
+- The loop latency is about 0.3 µs longer than for readout 0, which is the delay of the filter bank itself.
 - The decimated buffer holds 1024 points at 26 ns per point (38.4 MS/s), totaling 26.67 µs.
+
+For the measured figures, see [Specifications](#specs-pfb).
 
 (readouts-feedback)=
 ## Let the processor read the result

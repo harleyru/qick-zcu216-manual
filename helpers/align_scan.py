@@ -6,7 +6,7 @@
     shift, info = choose_shift(rows)
     print(shift, info)
 
-Wire RF out 0 -> 15 dB attenuator -> RF in 0 (the manual's RF loopback).
+Wire RF out 0 -> 45 dB of attenuation -> RF in 0 (the manual's RF loopback).
 
 After the alignment request the program waits `shift` more processor cycles (0..27). On some shifts, transferring
 a command from the processor clock to the generator or readout clock lands on a clock edge, so that channel starts
@@ -104,7 +104,7 @@ def top_share(z, tol_deg=20.0):
     return best / len(z)
 
 
-def scan_shifts(soc, soccfg, restarts=40, gen=4, ro=0, freq=2870.0, att=(30.0, 10.0), ro_att=20.0, latency=0.44,
+def scan_shifts(soc, soccfg, restarts=40, gen=4, ro=0, freq=2870.0, att=(30.0, 10.0), ro_att=31.75, latency=0.44,
                 progress=print):
     """Probe every shift 0..27 on the gen -> ro loopback and return one row per shift.
 

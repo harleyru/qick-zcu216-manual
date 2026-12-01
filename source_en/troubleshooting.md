@@ -13,7 +13,7 @@ Find the symptom in the table below, then read the matching entry.
 | `get_accumulated()` or `get_decimated()` raises an error as soon as it is called | `length` was not given | [Where the library documentation differs from the actual behavior](#trouble-library) |
 | No output, or the output is much smaller than expected | The attenuators are still at 31.75 dB, the DC path is not turned on, or RF out is used below 100 MHz | [No output](#trouble-nooutput) |
 | No signal is read | The window opens too early, the readout frequency does not match the generator, or the input attenuation is too large | [No signal is read](#trouble-nosignal) |
-| The amplitude of the RF In readings occasionally changes suddenly | Possible self-oscillation in the receive chain | [Amplitude jumps in the RF readout](#trouble-rfin) |
+| The RF In reading is not proportional to the signal, or its amplitude occasionally changes suddenly | Too little input attenuation, or external interference | [Amplitude jumps in the RF readout](#trouble-rfin) |
 | In the shot-by-shot data, a value occasionally equals its neighbor | Transfer defect in the accumulated buffer | [Errors in the shot-by-shot data](#trouble-ninth) |
 | The phase changes after every load | Phase alignment was not done | [Phase is not repeatable](#trouble-phase) |
 | The signal gets smaller after averaging over several rounds | The phase differs between rounds | [Phase is not repeatable](#trouble-phase) |
@@ -131,24 +131,26 @@ Check in order:
 
 **Symptom**
 
-- The amplitude of a continuous signal measured on RF In changes suddenly and intermittently. Each event lasts from tens of microseconds to a few milliseconds, and the phase shifts at the same time.
-- Small signals see lower gain than large signals, so the amplitude response is not linear.
-- Raw data recorded with the DDR4 or MR buffer contains a very strong fixed spectral line that stays present whether a signal is there or not.
+- The reading is not proportional to the signal. Large signals read too high, and small signals see too little gain. With a still larger signal, the reading stops at a value far below full scale and does not change any more.
+- When several frequencies arrive at the same time, each reads lower than it does alone, and the intermodulation products are strong.
+- The amplitude changes suddenly and intermittently, together with a phase shift, for a fraction of a millisecond to a few milliseconds each time. If this repeats every 102.4 ms, the source is the beacon of a nearby Wi-Fi access point.
 
 **Possible cause**
 
-The receive chain is self-oscillating. The oscillation and the signal compete for amplifier gain, so whenever the oscillation state changes, the signal amplitude jumps.
+- The receive chain has high gain. When the input attenuation is below 31.75 dB, the chain's own noise fills its later stages, and the ratio between the reading and the signal changes with the signal size.
+- Wireless signals bypass the external attenuators and enter the receive chain. When the input attenuation is too small, they make the reading jump up. With the input attenuation at 31.75 dB, their effect drops to a few percent.
 
 **How to confirm**
 
-Turn off all outputs, record raw RF In data with the [MR buffer](#buffers-mr), and compute the spectrum. If a strong spectral line remains with no input signal, the chain has self-oscillation or external interference. Next, replace the input with a 50 Ω load and record once more. If the line stays, the problem is inside the instrument. If it disappears, the problem relates to the external cables or components.
+- Measure an input-output curve. Keep the attenuation fixed, halve the generator gain step by step starting from 0.8, and check whether the reading halves each time.
+- Read continuously for a few seconds with one window every 100 µs, and check whether the amplitude changes repeat every 102.4 ms.
+- Turn off all outputs, record raw RF In data with the [MR buffer](#buffers-mr), and compute the spectrum. If a strong spectral line remains with no input signal, the chain has self-oscillation or external interference. Next, replace the input with a 50 Ω load and record once more. If the line stays, the problem is inside the instrument. If it disappears, the problem relates to the external cables or components.
 
 **What to do**
 
-- Average over many shots. Because the jumps are intermittent, averaging reduces their effect, though it does not remove it completely.
-- Do not rely on the amplitude of a single reading. For single-shot discrimination or amplitude linearity measurements, the result is not reliable.
-- Identify and reject the jumps. When the signal under test should be stable, treat windows whose amplitude clearly deviates from the median as jumps and reject them, while keeping the raw data.
-- Changing the receive attenuation and filter settings does not necessarily remove the jumps.
+- Set the RF In input attenuation to 31.75 dB, and adjust the level with the output attenuators and external attenuators. Under the loopback conditions of this manual, the reading of readout 0 is proportional to the signal up to about 2500 ADC units, and that of readout 2–9 up to about 6000.
+- Set the RF In filter to a band-pass covering the operating frequency (see [Filters](#rfboard-filter)). At 2870 MHz with a 2.70–3.40 GHz band-pass, the fluctuation from the beacons drops from 2 %–3 % to about 0.1 %, and the noise is lower as well.
+- After changing the level or the wiring, measure an input-output curve before measuring amplitudes.
 
 (trouble-remote)=
 ### You need direct access to the FPGA registers

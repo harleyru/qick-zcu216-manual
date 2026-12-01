@@ -101,7 +101,7 @@ The text uses two status marks:
 
 | Mark | Meaning | Includes |
 |---|---|---|
-| <span class="st lib">Experimental</span> | You can call the API, but the results have not been checked against signals. Verify it with your own wiring and parameters before real use | [8-channel filter-bank (PFB) readout](#readouts-pfb) (RF in 1), [time tagger](#counting-tagger) (DC in 1), [start on an external trigger](#tproc-external), [bias voltage outputs](#rfboard-bias), [external reference clock](#clocks-ref), [register and data-memory instructions](#tproc-registers), [filter](#rfboard-filter) settings other than bypass |
+| <span class="st lib">Experimental</span> | You can call the API, but the results have not been checked against signals. Verify it with your own wiring and parameters before real use | [time tagger](#counting-tagger) (DC in 1), [start on an external trigger](#tproc-external), [bias voltage outputs](#rfboard-bias), [external reference clock](#clocks-ref), [register and data-memory instructions](#tproc-registers), RF Out [filter](#rfboard-filter) settings other than bypass |
 | <span class="st no">Not available</span> | Either this firmware version lacks the module, or the hardware configuration covered by this manual does not include that daughter card | 8-channel multiplexed generator, gen 0–3 and gen 8–11, readout 1, weighted integration, constant IQ output, phase retention across firmware reloads |
 
 (overview-limits)=

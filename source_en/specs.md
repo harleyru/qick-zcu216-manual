@@ -97,16 +97,43 @@ Each pulse is measured individually on an oscilloscope using the rising edge of 
 (specs-readout)=
 ## RF readout (RF in 0)
 
-Loopback conditions: 2870 MHz, gen 4 gain 0.8, output attenuation 30 + 10 dB, external 15 dB attenuator, input attenuation 20 dB.
+Loopback conditions: 2870 MHz, gen 4 gain 0.8, output attenuation 30 + 10 dB, external 45 dB attenuation, input attenuation 31.75 dB, and the RF In filter set to band-pass (`fc=3.05`, `bw=0.7`, that is 2.70–3.40 GHz).
 
 | Parameter | Value |
 |---|---|
-| Amplitude √(I² + Q²) returned by `acquire` | About 890 ADC units (full scale about 4840 ADC units) |
-| Single-sample noise (307.2 MS/s) | About 180 ADC units |
-| Continuous-readout amplitude fluctuation (2.3 / 20 / 100 µs window) | 0.54 % / 0.34 % / 0.18 % |
-| Continuous-readout phase fluctuation (2.3 / 20 / 100 µs window) | 0.43° / 0.20° / 0.14° |
-| Phase setting error (loopback) | 0.07° rms, 0.12° maximum |
+| Amplitude √(I² + Q²) returned by `acquire` | About 1210 ADC units (full scale about 4840 ADC units) |
+| Single-sample noise (307.2 MS/s) | About 110 ADC units |
+| Amplitude linearity (gain 0.05–1.0) | Deviation from a straight line within 0.15 % of full scale |
+| Single-shot amplitude and phase fluctuation (0.8 µs window) | 0.46 % and 0.32° |
+| Continuous-readout amplitude and phase fluctuation (10 µs window) | 0.14 % and 0.09° |
+| Drift over 110 s (peak to peak) | Amplitude 0.11 %, phase 0.14° |
+| Phase setting error (loopback) | 0.05° rms, 0.09° maximum |
 | Loop latency (RF out 0 → RF in 0, short cable) | 0.441 µs |
+
+The receive chain has high gain. When the input attenuation is below 31.75 dB, the reading is not proportional to the signal (see [Troubleshooting](#trouble-rfin)). With the filter bypassed under the same conditions, the reading is about 2590 ADC units and the amplitude fluctuation is about 0.37 % in a 10 µs window.
+
+(specs-pfb)=
+## Filter-bank readout (RF in 1)
+
+Test conditions: multi-tone firmware, RF out 0 connected to RF in 1 through 15 dB of attenuation, output attenuation 31.75 + 31.75 dB, input attenuation 31.75 dB, filter bypassed. RF out 0 plays 5 frequencies at the same time (2873.52, 2901.60, 2967.12, 3098.16 and 3201.12 MHz) at gain 0.04 each, read at the same time by readout 2–6 with a 10 µs integration window.
+
+| Parameter | Value |
+|---|---|
+| Reading per unit gain | About 37600 ADC units |
+| Linearity | Within 0.6 % of a straight line from 750 to 6000 ADC units, 2.5 % low at 11700, saturating near 18000 |
+| Single-sample noise (38.4 MS/s) | 730–920 ADC units |
+| Noise in a 10 µs window | About 47 ADC units |
+| 5 frequencies played together, relative to each played alone | Within 0.62 % in amplitude and 0.53° in phase |
+| Phase of one frequency increased by 90° | Reads 89.65°–90.12°, and the other readouts change by at most 0.68 % and 0.34° |
+| Gain of one frequency halved | Reads 0.4945–0.5030 times as much |
+| One frequency alone, residue in the other readouts | Below −45 dB (limited by the readout noise) |
+| Third-order intermodulation products | Below −47 dBc (limited by the readout noise) |
+| Continuous reading for 0.4 s | Fluctuation at the noise level, with no jumps |
+| 20 program loads, generators not reset | Phase within 0.3°–0.5°, amplitude within 0.4 %–0.8 % |
+| 20 program loads, generators reset at every load | Random phase, except at 2995.2 MHz (5 times 599.04 MHz), where it stays within 0.36° |
+| Loop latency (RF out 0 → RF in 1, short cable) | 0.751 µs (measured on the multi-tone firmware, which is 10 ns later than the firmware this manual describes) |
+
+With 45 dB of attenuation in the loop, reduce the output attenuation by about 30 dB.
 
 (specs-dcin)=
 ## DC readout and edge counting (DC in 0)
@@ -139,15 +166,17 @@ Loopback conditions: gen 12 gain 0.8, input gain 0 dB.
 (specs-multitone)=
 ## Multi-tone output
 
-These values require the multi-tone firmware. See [Multi-tone output](#multitone). They are loopback measurements at 2870, 2900 and 2950 MHz with gen 4 and one spare generator at gain 0.4 each, where the spare generator receives its commands 2 processor cycles later.
+These values require the multi-tone firmware. See [Multi-tone output](#multitone). They are loopback measurements under the conditions of [RF readout](#specs-readout), at 2870, 2900 and 2950 MHz with gen 4 and one spare generator at gain 0.4 each, where the spare generator receives its commands 2 processor cycles later.
 
 | Parameter | Value |
 |---|---|
-| Amplitude of a spare generator alone, relative to gen 4 | Within 1 % |
-| Phase difference between a spare generator and gen 4 (when both start in the same clock cycle) | Within ±0.3°, equivalent to 0.3 ps |
-| Two generators added in phase, relative to one generator at twice the gain | Within 1 % |
-| Residue of two generators added in antiphase | Below −27 dB (limited by the readout noise) |
+| Amplitude of a spare generator alone, relative to gen 4 | Within 0.3 % |
+| Phase difference between a spare generator and gen 4 (when both start in the same clock cycle) | Within ±0.2°, equivalent to 0.2 ps |
+| Two generators added in phase, relative to one generator at twice the gain | Within 0.1 % |
+| Residue of two generators added in antiphase | Below −35 dB (limited by the readout noise) |
 | Residue on the original output when routed to another output | Below −46 dB (limited by the readout noise) |
+| Change in each line when two frequencies 20 MHz apart play together | Less than 0.05 dB |
+| Third-order intermodulation when two frequencies 20 MHz apart play together | At most −37 dBc (limited by the measurement floor) |
 | Fraction of pulses that start with gen 4 | About 80 %, with the rest one generator clock cycle (1.669 ns) late |
 | RF output timing relative to the firmware described in this manual | 10 ns later |
 | RF out lead relative to DC out | About 12 ns, depending on the alignment shift |

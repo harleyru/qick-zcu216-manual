@@ -133,6 +133,6 @@ For the measured figures, see [Specifications](#specs-multitone).
 (multitone-limits)=
 ## Notes
 
-- When you look at a multi-frequency signal through RF In, the receive chain affects the line heights and adds intermodulation products (see [Amplitude jumps in the RF readout](#trouble-rfin)). To judge the linearity of the output itself, look at the RF output directly with a spectrum analyzer or an oscilloscope.
+- When you look at a multi-frequency signal through RF In, first put the receive chain in its linear range (see [Specifications](#specs-readout) for the conditions). Otherwise the line heights and intermodulation products you read come mostly from the receive chain (see [Amplitude jumps in the RF readout](#trouble-rfin)). To judge the linearity of the output itself, it is best to look at the RF output directly with a spectrum analyzer or an oscilloscope.
 - The frequency step, shortest pulse and envelope memory of each spare generator match gen 4–7 (see [Signal generators](#generators-int4)).
 - The four spare generators each have their own envelope memory and do not use the memory of the RF generators.

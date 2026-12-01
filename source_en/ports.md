@@ -62,7 +62,7 @@ This manual has no data on the maximum allowed input level of RF In and DC In. B
 - Start with high attenuation. Set the RF In input attenuation to 31.75 dB, set the DC In gain to −6 dB, and place an external attenuator in series.
 - Once the source is connected, watch the readings and adjust gradually by lowering the RF In attenuation and raising the DC In gain step by step. A reading below full scale does not prove that the input level is safe, and neither does `acquire` not raising `ADCInterruptError`.
 
-In the examples in this manual, the reading on RF in 0 is about 890 ADC units and the pulse on DC in 0 is about 0.19 V. See [Specifications](#specs-readout) for those input conditions.
+In the examples in this manual, the reading on RF in 0 is about 1210 ADC units and the pulse on DC in 0 is about 0.19 V. See [Specifications](#specs-readout) for those input conditions.
 :::
 
 (hardware-channels)=
@@ -95,12 +95,12 @@ The examples and tutorials in this manual use the bench connections listed below
 
 | Port | Connects to | Use |
 |---|---|---|
-| RF out 0 (gen 4) | RF in 0 (readout 0) through a 15 dB attenuator | RF loopback |
+| RF out 0 (gen 4) | RF in 0 (readout 0) through 45 dB of attenuation | RF loopback |
 | RF out 1 (gen 5) | Oscilloscope CH1, or the experiment's microwave input | Microwave output |
 | DC out 0 (gen 12) | DC in 0 (readout 10) | DC loopback |
 | DC out 1 (gen 13) | Oscilloscope CH2, or the laser modulation input | Gate signal |
 | SPARE0 | Sync input of an external counter | Sync |
 
-In loopback, set the output attenuation to 30 + 10 dB and the input attenuation to 20 dB. You then read about 890 ADC units, roughly one fifth of the full-scale reading (about 4840 ADC units).
+In loopback, set the output attenuation to 30 + 10 dB, the input attenuation to 31.75 dB, and the RF In filter to band-pass (`fc=3.05`, `bw=0.7`). You then read about 1210 ADC units, roughly a quarter of full scale (about 4840 ADC units). Do not lower the input attenuation. The receive chain has high gain, and when the input attenuation is below 31.75 dB the reading is not proportional to the signal (see [Troubleshooting](#trouble-rfin)).
 
 With this wiring, the round-trip delay from sending a signal until it returns to the readout channel is 0.441 µs for RF and 0.452 µs for DC. Delay the start of the readout window by that amount as shown in [Trigger](#readouts-trigger). Re-measure the delay whenever you change a cable or connect a device, following [Find the loop latency](#tutorial-cavity-latency).

@@ -35,7 +35,7 @@ prog.run_rounds(soc, progress=False)   # 播放 1000 次后返回
 (quickstart-readout)=
 ## 第二步：读回一个信号
 
-**接线**：先[关闭输出](#quickstart-stop)，再把 RF out 0 经过 15 dB 衰减器接到 RF in 0。这里的 15 dB 只是本例的配置，不是安全阈值。接入其他信号源之前，请先阅读[接信号源之前先确认电平](#hardware-cards)。
+**接线**：先[关闭输出](#quickstart-stop)，再把 RF out 0 经过 45 dB 衰减器接到 RF in 0。这里的 45 dB 只是本例的配置，不是安全阈值。接入其他信号源之前，请先阅读[接信号源之前先确认电平](#hardware-cards)。
 
 程序在 RF out 0（gen 4）上发一个 2 µs 脉冲，并在脉冲中间打开一个 1 µs 的积分窗口。信号从发出到回到读出通道需要 0.44 µs，这就是回路延时。窗口设在信号到达后 0.5 µs 打开，因此触发写在 `t = 0.44 + 0.5`。更换电缆或接入器件后，回路延时需要重新测量。
 
@@ -51,7 +51,8 @@ import numpy as np
 
 exec(open("examples/readout_loopback.py", encoding="utf-8").read())
 soc.rfb_set_gen_rf(4, 30.0, 10.0)      # gen 4 的两级衰减器：30 dB + 10 dB
-soc.rfb_set_ro_rf(0, 20.0)             # 读出 0 的输入衰减 20 dB
+soc.rfb_set_ro_rf(0, 31.75)            # 读出 0 的输入衰减 31.75 dB
+soc.rfb_set_ro_filter(0, fc=3.05, bw=0.7, ftype="bandpass")   # RF In 滤波器，2.70–3.40 GHz 带通
 iq = prog.acquire(soc, rounds=1, progress=False)
 i, q = iq[0][0]                        # 第 0 个读出、第 0 个窗口：200 次重复的平均
 print(np.hypot(i, q))
@@ -59,7 +60,7 @@ print(np.hypot(i, q))
 
 `acquire` 为每个读出窗口只返回一对 I、Q 值（同相和正交分量），而不是逐点波形。本例先对窗口内的采样点求平均，再对 200 次重复求平均，结果的单位是 ADC 码。
 
-**应该看到**：按上面的接线和衰减设置，幅度约 890。换了衰减或电缆后，读数会跟着变化。
+**应该看到**：按上面的接线和衰减设置，幅度约 1210。换了衰减或电缆后，读数会跟着变化。
 
 (quickstart-trace)=
 ## 第三步：看时间波形
@@ -74,7 +75,7 @@ amp = np.hypot(iq[:, 0], iq[:, 1])
 print(len(t), (t[1] - t[0]) * 1e3, amp.mean(), amp.std())         # 点数、点间隔（ns）、幅度的平均和起伏
 ```
 
-**应该看到**：一共 307 个点，相邻两点间隔 3.26 ns，幅度均值约 890，各点之间的标准差约 150–180。`t` 的零点就是窗口打开的时刻。用 matplotlib 画出 `amp` 随 `t` 变化的曲线，就能直接看到波形。如果想看到脉冲的前后沿，可以把程序里的窗口加长并提前打开，具体做法见[找回路延时](#tutorial-cavity-latency)。
+**应该看到**：一共 307 个点，相邻两点间隔 3.26 ns，幅度均值约 1210，各点之间的标准差约 80。`t` 的零点就是窗口打开的时刻。用 matplotlib 画出 `amp` 随 `t` 变化的曲线，就能直接看到波形。如果想看到脉冲的前后沿，可以把程序里的窗口加长并提前打开，具体做法见[找回路延时](#tutorial-cavity-latency)。
 
 (quickstart-stop)=
 ## 第四步：关闭输出

@@ -35,10 +35,12 @@ The attenuators set the power delivered to the experiment. Attenuation values ar
 ## Input attenuator
 
 ```python
-soc.rfb_set_ro_rf(0, 20.0)             # input attenuation of readout 0: 20 dB
+soc.rfb_set_ro_rf(0, 31.75)            # input attenuation of readout 0: 31.75 dB
 ```
 
 One stage, 0–31.75 dB in 0.25 dB steps.
+
+The receive chain has high gain. When the input attenuation is below 31.75 dB, the reading is not proportional to the signal (see [Troubleshooting](#trouble-rfin)). Usually you leave the input attenuation at 31.75 dB and set the level with the output attenuators and external attenuators.
 
 The RFSoC chip also has an internal ADC step attenuator <span class="st lib">Experimental</span>:
 
@@ -63,11 +65,12 @@ gain = soc.rfb_set_ro_dc(10, 0.0)      # input gain of readout 10, −6 to +26 d
 
 Every RF Out and RF In channel has a tunable filter. Set it to bypass when you do not need filtering.
 
-<span class="st lib">Experimental</span> You can write settings other than bypass, but the passband has not been measured.
+The band-pass and high-pass settings of RF In have been used on RF in 0. For a 2870 MHz signal, a 2.70–3.40 GHz band-pass lowers the reading by 6.6 dB and the noise by 10.5 dB, and the amplitude fluctuation from external interference drops from 2 %–3 % to about 0.1 %. The full shape of the passband has not been measured. RF Out settings other than bypass are <span class="st lib">Experimental</span>. You can write them, but they have not been checked against a signal.
 
 ```python
 soc.rfb_set_gen_filter(5, fc=2.87, bw=1.0, ftype="bandpass")   # frequencies in GHz
-soc.rfb_set_ro_filter(0, fc=0, ftype="bypass")
+soc.rfb_set_ro_filter(0, fc=3.05, bw=0.7, ftype="bandpass")    # RF in 0, 2.70-3.40 GHz band-pass
+soc.rfb_set_ro_filter(0, fc=0, ftype="bypass")                 # bypass
 ```
 
 | `ftype` | Meaning | Parameters used |

@@ -8,7 +8,7 @@
 RF out 0 (gen 4) ──► 衰减 ──► 腔 ──► (放大) ──► RF in 0 (readout 0)
 ```
 
-走通流程时，用一条回环线和 15 dB 衰减器代替腔。
+走通流程时，用一条回环线和 45 dB 衰减器代替腔。
 
 :::{admonition} 接放大器之前先确认电平
 :class: danger
@@ -28,7 +28,8 @@ RF out 0 (gen 4) ──► 衰减 ──► 腔 ──► (放大) ──► RF 
 
 ```python
 soc.rfb_set_gen_rf(4, 30.0, 10.0)
-soc.rfb_set_ro_rf(0, 20.0)
+soc.rfb_set_ro_rf(0, 31.75)
+soc.rfb_set_ro_filter(0, fc=3.05, bw=0.7, ftype="bandpass")
 iq = prog.acquire_decimated(soc, rounds=1, progress=False)[0]
 t = prog.get_time_axis(ro_index=0)
 amp = np.hypot(iq[:, 0], iq[:, 1])
@@ -54,7 +55,7 @@ phase = np.degrees(np.arctan2(iq[1], iq[0]))
 - 脉冲要比腔的响应时间长，窗口开在信号稳定之后。
 - 定义脉冲时指定 `ro_ch=`，定义读出配置时指定 `gen_ch=`，两边的频率才会取整到同一个格点上，读回的相位才不随时间漂移。多次加载程序之间的相位重复性是另一回事，见[相位重复性](#phase)。
 
-**应该看到**：用回环线、按上面的衰减设置时，幅度约 890。重复运行，幅度基本不变。每次加载程序后相位都会不同，除非用了[相位对齐](#phase)。
+**应该看到**：用回环线、按上面的衰减设置时，幅度约 1210。重复运行，幅度基本不变。每次加载程序后相位都会不同，除非用了[相位对齐](#phase)。
 
 (tutorial-cavity-sweep)=
 ## 第三步：扫频
@@ -87,7 +88,7 @@ s21 = iq[:, 0] + 1j * iq[:, 1]
 | 更长，最长 3.5 s | [DDR4 缓冲](#buffers-ddr4) | 3.26 ns |
 | 3 µs 以内的快细节 | [MR 缓冲](#buffers-mr) | 0.41 ns |
 
-单次波形的噪声比积分读出大得多，回环条件下每点约 180 码，而信号为 890 码。要对 I、Q 波形做多轮平均时，先在程序开头加[相位对齐前导](#phase-preamble)，再用 `rounds` 平均。不加前导直接多轮平均会[损失幅度](#readouts-decimated)。
+单次波形的噪声比积分读出大得多，回环条件下每点约 110 码，而信号约 1210 码。要对 I、Q 波形做多轮平均时，先在程序开头加[相位对齐前导](#phase-preamble)，再用 `rounds` 平均。不加前导直接多轮平均会[损失幅度](#readouts-decimated)。
 
 (tutorial-cavity-combined)=
 ## 第五步：和自旋控制脉冲放在一起
@@ -107,9 +108,7 @@ def _body(self, cfg):
 (tutorial-cavity-multi)=
 ## 同时读多个频率
 
-<span class="st lib">试验性</span>
-
 要同时读几个腔：
 
-- 接收时，把信号接 RF in 1，使用 readout 2–9，每路设一个频率（带宽 38.4 MHz），见[8 路滤波器组读出](#readouts-pfb)。
+- 接收时，把信号接 RF in 1，使用 readout 2–9，每路设一个频率。每个通道在中心两侧 9.6 MHz 以内是平的，几个频率之间的间隔要求见[8 路滤波器组读出](#readouts-pfb)。
 - 发送时，gen 4–7 各发一个频率，在外部合路，因此最多同时发出 4 个探测频率。接收的 8 路不会增加发送的频率数。

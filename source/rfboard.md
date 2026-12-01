@@ -35,10 +35,12 @@ att1, att2 = soc.rfb_set_gen_rf(5, 20.0, 10.0)    # gen 5：第一级 20 dB，�
 ## 输入衰减器
 
 ```python
-soc.rfb_set_ro_rf(0, 20.0)             # readout 0 的输入衰减 20 dB
+soc.rfb_set_ro_rf(0, 31.75)            # readout 0 的输入衰减 31.75 dB
 ```
 
 一级，0–31.75 dB，步进 0.25 dB。
+
+接收链路的增益很高。输入衰减低于 31.75 dB 时，读数不和信号成正比，见[故障排查](#trouble-rfin)。一般把输入衰减设在 31.75 dB，用输出衰减器和外接衰减器调节电平。
 
 RFSoC 芯片内部还有一个 ADC 步进衰减器 <span class="st lib">试验性</span>：
 
@@ -63,11 +65,12 @@ gain = soc.rfb_set_ro_dc(10, 0.0)      # readout 10 的输入增益，−6 到 +
 
 RF Out 和 RF In 的每一路都有一个可调滤波器。不需要滤波时设为旁路。
 
-<span class="st lib">试验性</span> 旁路以外的设置可以写入，但通带没有测量过。
+RF In 的带通和高通已经在 RF in 0 上用过。对 2870 MHz 的信号，2.70–3.40 GHz 的带通使读数降低 6.6 dB，噪声降低 10.5 dB，外来干扰造成的幅度起伏从 2 %–3 % 降到约 0.1 %。通带的完整形状没有测量过。RF Out 上旁路以外的设置为<span class="st lib">试验性</span>，可以写入，但没有用信号核对过。
 
 ```python
 soc.rfb_set_gen_filter(5, fc=2.87, bw=1.0, ftype="bandpass")   # 频率单位 GHz
-soc.rfb_set_ro_filter(0, fc=0, ftype="bypass")
+soc.rfb_set_ro_filter(0, fc=3.05, bw=0.7, ftype="bandpass")    # RF in 0，2.70–3.40 GHz 带通
+soc.rfb_set_ro_filter(0, fc=0, ftype="bypass")                 # 旁路
 ```
 
 | `ftype` | 含义 | 用到的参数 |

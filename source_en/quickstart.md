@@ -35,7 +35,7 @@ prog.run_rounds(soc, progress=False)   # returns after playing 1000 times
 (quickstart-readout)=
 ## Step 2: Read back a signal
 
-**Wiring**: [Turn off the outputs](#quickstart-stop) first, then connect RF out 0 to RF in 0 through a 15 dB attenuator. This 15 dB value only applies to this example and is not a safety threshold. Before connecting another signal source, read [Confirm the level before you connect a signal source](#hardware-cards).
+**Wiring**: [Turn off the outputs](#quickstart-stop) first, then connect RF out 0 to RF in 0 through 45 dB of attenuation. This 45 dB value only applies to this example and is not a safety threshold. Before connecting another signal source, read [Confirm the level before you connect a signal source](#hardware-cards).
 
 The program sends a 2 µs pulse on RF out 0 (gen 4) and opens a 1 µs integration window in the middle of it. The signal takes 0.44 µs to travel from the output back to the readout channel (the loop latency). Because the window opens 0.5 µs after the signal arrives, the trigger sits at `t = 0.44 + 0.5`. Measure the loop latency again after you change cables or connect a device.
 
@@ -51,7 +51,8 @@ import numpy as np
 
 exec(open("examples_en/readout_loopback.py", encoding="utf-8").read())
 soc.rfb_set_gen_rf(4, 30.0, 10.0)      # the two attenuator stages of gen 4: 30 dB + 10 dB
-soc.rfb_set_ro_rf(0, 20.0)             # input attenuation of readout 0: 20 dB
+soc.rfb_set_ro_rf(0, 31.75)            # input attenuation of readout 0: 31.75 dB
+soc.rfb_set_ro_filter(0, fc=3.05, bw=0.7, ftype="bandpass")   # RF In filter, 2.70-3.40 GHz band-pass
 iq = prog.acquire(soc, rounds=1, progress=False)
 i, q = iq[0][0]                        # readout index 0, window index 0: the average of 200 repetitions
 print(np.hypot(i, q))
@@ -59,7 +60,7 @@ print(np.hypot(i, q))
 
 `acquire` returns a single I, Q pair (in-phase and quadrature components) for each readout window rather than a point-by-point trace. This example averages the samples within the window first and then averages across all 200 repetitions. The result is in ADC units.
 
-**Expected result**: With the wiring and attenuation above, the amplitude is about 890. Changing the attenuation or cables changes the reading.
+**Expected result**: With the wiring and attenuation above, the amplitude is about 1210. Changing the attenuation or cables changes the reading.
 
 (quickstart-trace)=
 ## Step 3: Look at the time trace
@@ -74,7 +75,7 @@ amp = np.hypot(iq[:, 0], iq[:, 1])
 print(len(t), (t[1] - t[0]) * 1e3, amp.mean(), amp.std())         # number of points, point spacing (ns), mean and fluctuation of the amplitude
 ```
 
-**Expected result**: You get 307 points with 3.26 ns between adjacent points, a mean amplitude around 890, and a standard deviation across points of about 150–180. Zero on `t` marks the moment the window opens. Plot `amp` against `t` with matplotlib to see the trace directly. To capture the leading and trailing edges of the pulse, lengthen the window and open it earlier, as shown in [Find the loop latency](#tutorial-cavity-latency).
+**Expected result**: You get 307 points with 3.26 ns between adjacent points, a mean amplitude around 1210, and a standard deviation across points of about 80. Zero on `t` marks the moment the window opens. Plot `amp` against `t` with matplotlib to see the trace directly. To capture the leading and trailing edges of the pulse, lengthen the window and open it earlier, as shown in [Find the loop latency](#tutorial-cavity-latency).
 
 (quickstart-stop)=
 ## Step 4: Turn off the outputs

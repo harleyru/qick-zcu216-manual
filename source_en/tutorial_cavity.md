@@ -8,7 +8,7 @@ In this tutorial, you send a probe signal to a microwave cavity (or any two-port
 RF out 0 (gen 4) ──► attenuation ──► cavity ──► (amplifier) ──► RF in 0 (readout 0)
 ```
 
-To run the procedure the first time, replace the cavity with a loopback cable and a 15 dB attenuator.
+To run the procedure the first time, replace the cavity with a loopback cable and 45 dB of attenuation.
 
 :::{admonition} Check the level before you connect an amplifier
 :class: danger
@@ -28,7 +28,8 @@ The signal needs time to travel from the output port to the input port and into 
 
 ```python
 soc.rfb_set_gen_rf(4, 30.0, 10.0)
-soc.rfb_set_ro_rf(0, 20.0)
+soc.rfb_set_ro_rf(0, 31.75)
+soc.rfb_set_ro_filter(0, fc=3.05, bw=0.7, ftype="bandpass")
 iq = prog.acquire_decimated(soc, rounds=1, progress=False)[0]
 t = prog.get_time_axis(ro_index=0)
 amp = np.hypot(iq[:, 0], iq[:, 1])
@@ -54,7 +55,7 @@ phase = np.degrees(np.arctan2(iq[1], iq[0]))
 - The pulse must be longer than the response time of the cavity. Open the window after the signal has settled.
 - Specify `ro_ch=` when you define the pulse and `gen_ch=` when you define the readout configuration so that both frequencies round to the same grid point and the phase you read back does not drift over time. Phase repeatability between program loads is a separate issue. See [Phase repeatability](#phase).
 
-**Expected result**: with the loopback cable and the attenuation settings above, the amplitude is about 890 and stays almost the same when you run it repeatedly. The phase changes after every program load unless you use [phase alignment](#phase).
+**Expected result**: with the loopback cable and the attenuation settings above, the amplitude is about 1210 and stays almost the same when you run it repeatedly. The phase changes after every program load unless you use [phase alignment](#phase).
 
 (tutorial-cavity-sweep)=
 ## Step 3: frequency sweep
@@ -87,7 +88,7 @@ You can see the ring-up and decay of the cavity directly in the trace:
 | Longer, up to 3.5 s | [DDR4 buffer](#buffers-ddr4) | 3.26 ns |
 | Fast features in a window of up to 3 µs | [MR buffer](#buffers-mr) | 0.41 ns |
 
-A single trace has much higher noise than the integrated readout (about 180 ADC units per point in loopback, with a signal of 890 ADC units). To average the I and Q traces over several rounds, add the [phase-alignment preamble](#phase-preamble) at the start of the program and then average with `rounds`. Averaging over several rounds without the preamble [loses amplitude](#readouts-decimated).
+A single trace has much higher noise than the integrated readout (about 110 ADC units per point in loopback, with a signal of about 1210 ADC units). To average the I and Q traces over several rounds, add the [phase-alignment preamble](#phase-preamble) at the start of the program and then average with `rounds`. Averaging over several rounds without the preamble [loses amplitude](#readouts-decimated).
 
 (tutorial-cavity-combined)=
 ## Step 5: combine with spin-control pulses
@@ -107,9 +108,7 @@ In the code, `t` is the time of the command. Because gen 4 and gen 5 sit on the 
 (tutorial-cavity-multi)=
 ## Read several frequencies at the same time
 
-<span class="st lib">Experimental</span>
-
 To read several cavities at the same time:
 
-- On the receive side, connect the signal to RF in 1 and use readout 2–9, setting one frequency per channel (bandwidth 38.4 MHz, see [8-channel filter-bank (PFB) readout](#readouts-pfb)).
+- On the receive side, connect the signal to RF in 1 and use readout 2–9, setting one frequency per channel. Each channel is flat within 9.6 MHz of its center. For the required spacing between frequencies, see [8-channel filter-bank (PFB) readout](#readouts-pfb)., see [8-channel filter-bank (PFB) readout](#readouts-pfb)).
 - On the transmit side, gen 4–7 each send one frequency and are combined externally, so at most 4 probe frequencies go out at the same time. The 8 receive channels do not increase the number of transmitted frequencies.

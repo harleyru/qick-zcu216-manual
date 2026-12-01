@@ -37,7 +37,7 @@ After alignment, the program waits another `shift` processor cycles (0–27), wh
 
 Each firmware load has its own set of usable positions, so **you must calibrate again after every restart of qick-server**. Wait a few minutes after a restart before calibrating, because the phases between the clocks are still drifting.
 
-**Wiring**: RF loopback cable (RF out 0 through a 15 dB attenuator to RF in 0).
+**Wiring**: RF loopback cable (RF out 0 through 45 dB of attenuation to RF in 0).
 
 ```python
 from align_scan import scan_shifts, choose_shift      # helpers/align_scan.py

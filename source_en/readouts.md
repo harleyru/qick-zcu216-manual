@@ -118,6 +118,13 @@ readout 2–9 share RF in 1. The filter bank splits the input into 64 channels w
 - The loop latency is about 0.3 µs longer than for readout 0, which is the delay of the filter bank itself.
 - The decimated buffer holds 1024 points at 26 ns per point (38.4 MS/s), totaling 26.67 µs.
 
+The figure below is an example in which 5 frequencies each play their own pulse sequence and the filter-bank readouts read them back at the same time.
+
+<figure class="blockfig">
+<img src="_static/fig/pfb_readback_en.png" alt="Five frequencies each play their own pulse sequence, and the eight filter-bank readouts read them back in one record, each showing only the sequence of its own frequency">
+<figcaption>The multi-tone firmware plays 5 frequencies <i>f</i><sub>1</sub> to <i>f</i><sub>5</sub> on RF out 0 simultaneously, each with a pulse sequence, and the signal loops back to RF in 1, where readout 2–6 read them simultaneously and readout 7–9 sit on third-order intermodulation frequencies. <b>a</b> shows the design response of the 8 channels in use, with grey dashed curves for intermodulation channels. <b>b</b> draws the programmed sequences at their arrival time. <b>c</b> shows 8 readout amplitudes in one record, averaged over 512 runs, and short dips at phase steps are the filter-bank step response. <b>d</b> shows <i>f</i><sub>3</sub> and <i>f</i><sub>5</sub> phases, with set values as dashed lines. <b>e</b> shows crosstalk measured with 100 µs windows, each frequency alone at 4 times gain, and cells with &lt; give the noise floor.</figcaption>
+</figure>
+
 For the measured figures, see [Specifications](#specs-pfb).
 
 (readouts-feedback)=

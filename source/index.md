@@ -27,6 +27,6 @@ changelog
 
 - **在线阅读。** 本手册也发布在 [https://quantru.org/qick-zcu216-manual/](https://quantru.org/qick-zcu216-manual/)，中文版见 [https://quantru.org/qick-zcu216-manual/zh/](https://quantru.org/qick-zcu216-manual/zh/)。
 - **授权。** 手册正文和插图按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权，转载、翻译或修改时注明出处。示例程序和辅助模块按 MIT 许可证授权。
-- **适用固件。** 上述固件是基于 QICK 自行构建的版本，不属于 QICK 官方发布。可从 [GitHub Release](https://github.com/harleyru/qick-zcu216-manual/releases/tag/firmware-2026-11-30) 下载，固件改动见[本手册对应的固件](#maintenance-fw)。如有问题，请联系 Shihao Ru（shihao.ru@ntu.edu.sg）。
+- **适用固件。** 上述固件是基于 QICK 自行构建的版本，不属于 QICK 官方发布。如需获取，请联系 Shihao Ru（shihao.ru@ntu.edu.sg），固件改动见[本手册对应的固件](#maintenance-fw)。
 - **免责声明。** 本手册按“现状”提供，不作任何明示或暗示的担保。技术指标是在一台设备上测得的典型值，不是保证值，换了设备、固件或接线，结果可能不同。连接外部器件前，先按[机箱与端口](#ports)核对电平。因使用本手册造成的设备损坏、数据损失或其他后果，作者不承担责任。
 - **商标。** QICK、ZCU216、AMD、Xilinx、Read the Docs 等名称属于各自的所有者。本手册与这些机构没有关联，也没有经过它们的认可。

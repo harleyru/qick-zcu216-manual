@@ -74,6 +74,6 @@ Sphinx 自带的中文搜索依赖 jieba 分词库，生成的脚本在浏览器
 ## 免责声明
 
 - 手册按“现状”提供，不作任何担保。技术指标是在一台设备上测得的典型值，不是保证值。
-- 适用固件是基于 QICK 自行构建的版本，不属于 QICK 官方发布。可从 [GitHub Release](https://github.com/harleyru/qick-zcu216-manual/releases/tag/firmware-2026-11-30) 下载。如有问题，请联系 Shihao Ru（shihao.ru@ntu.edu.sg）。
+- 适用固件是基于 QICK 自行构建的版本，不属于 QICK 官方发布。需要的话请联系 Shihao Ru（shihao.ru@ntu.edu.sg）获取。
 - 手册没有 RF In 和 DC In 最大输入电平的数据。接外部器件前先查 RF 板的硬件文档，并从大衰减开始。
 - QICK、ZCU216、AMD、Xilinx、Read the Docs 等名称属于各自的所有者。本手册与这些机构没有关联，也没有经过它们的认可。

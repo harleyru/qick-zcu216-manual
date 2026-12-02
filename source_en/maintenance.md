@@ -7,7 +7,7 @@ You do not need this page for everyday use. It is written for whoever manages th
 
 The firmware name is `2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c`, and `print(soccfg)` reports its build time as `Fri Nov 27 21:43:34 2026`.
 
-This firmware is not part of the official QICK releases. Download it from the [GitHub Release](https://github.com/harleyru/qick-zcu216-manual/releases/tag/firmware-2026-11-30). Contact Shihao Ru (shihao.ru@ntu.edu.sg) if you have questions.
+This firmware is not part of the official QICK releases. Contact Shihao Ru (shihao.ru@ntu.edu.sg) to obtain it.
 
 It builds on the official QICK standard firmware for ZCU216 + RF board v2 (`2025-08-16_216_tprocv2r26_rfbv2_standard`) with three changes.
 
@@ -28,7 +28,7 @@ Keep three differences in mind when you consult the official QICK documentation.
 (maintenance-multitone)=
 ## The multi-tone firmware
 
-The multi-tone firmware is `2026-11-30_216_tprocv2r26_rfbv2_v6tile1_palign_sum_a`, and `print(soccfg)` reports its build time as `Mon Nov 30 06:33:15 2026`. It is in the same [GitHub Release](https://github.com/harleyru/qick-zcu216-manual/releases/tag/firmware-2026-11-30).
+The multi-tone firmware is `2026-11-30_216_tprocv2r26_rfbv2_v6tile1_palign_sum_a`, and `print(soccfg)` reports its build time as `Mon Nov 30 06:33:15 2026`. Obtain it in the same way.
 
 It adds one more change to the firmware above.
 

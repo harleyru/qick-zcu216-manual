@@ -26,6 +26,7 @@ changelog
 Author: Shihao Ru, Prof. Weibo Gao's group, Nanyang Technological University (NTU), Singapore.
 
 - **Online.** This manual is also published at [https://quantru.org/qick-zcu216-manual/](https://quantru.org/qick-zcu216-manual/), with a Chinese edition at [https://quantru.org/qick-zcu216-manual/zh/](https://quantru.org/qick-zcu216-manual/zh/).
+- **Source repository.** The manual sources, example programs, and helper modules are in the GitHub repository [https://github.com/harleyru/qick-zcu216-manual](https://github.com/harleyru/qick-zcu216-manual).
 - **License.** The manual text and figures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Give credit when you share, translate, or adapt them. Example programs and helper modules are licensed under the MIT License.
 - **Applicable firmware.** The firmware named above is a custom build based on QICK and is not part of the official QICK releases. Contact Shihao Ru (shihao.ru@ntu.edu.sg) to obtain it, and see [The firmware this manual describes](#maintenance-fw) for the changes.
 - **Disclaimer.** This manual is provided "as is", without warranty of any kind, express or implied. The specifications are typical values measured on one instrument, not guaranteed values, so results can differ with another instrument, firmware, or wiring. Check the levels in [Chassis and ports](#ports) before connecting external devices. The author accepts no liability for damage to equipment, loss of data, or other consequences of using this manual.

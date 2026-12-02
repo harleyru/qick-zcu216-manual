@@ -7,7 +7,7 @@
 
 本手册对应的固件是 `2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c`，`print(soccfg)` 输出的构建时间为 `Fri Nov 27 21:43:34 2026`。
 
-这个固件不在 QICK 官方发布里。如需获取，请联系 Shihao Ru（shihao.ru@ntu.edu.sg）。
+这个固件不在 QICK 官方发布里。可从 [GitHub Release](https://github.com/harleyru/qick-zcu216-manual/releases/tag/firmware-2026-11-30) 下载。如有问题，请联系 Shihao Ru（shihao.ru@ntu.edu.sg）。
 
 它基于 QICK 官方的 ZCU216 + 射频板 v2 标准固件（`2025-08-16_216_tprocv2r26_rfbv2_standard`），做了以下三处修改。
 
@@ -28,7 +28,7 @@
 (maintenance-multitone)=
 ## 多频固件
 
-多频固件为 `2026-11-30_216_tprocv2r26_rfbv2_v6tile1_palign_sum_a`，`print(soccfg)` 输出的构建时间为 `Mon Nov 30 06:33:15 2026`，获取方式同上。
+多频固件为 `2026-11-30_216_tprocv2r26_rfbv2_v6tile1_palign_sum_a`，`print(soccfg)` 输出的构建时间为 `Mon Nov 30 06:33:15 2026`，也在同一个 [GitHub Release](https://github.com/harleyru/qick-zcu216-manual/releases/tag/firmware-2026-11-30) 中提供下载。
 
 它在上一节的固件基础上增加了一处改动。
 

@@ -84,7 +84,7 @@ counts = read_accumulated(soc, 10, 1000)[:, 0]    # 每发一个窗口：1000 �
 | 采样点存储 | 16384 点（每个事件附近的波形片段） |
 | 启动 | 程序里调用 `trigger(tts=[0], t=..., width=...)` |
 | ADC 采样间隔 | 0.407 ns |
-| 插值 | 最多 4 位 |
+| 插值 | 最多 4 位，建议用 0 |
 
 ```{literalinclude} ../examples/timetagger.py
 :language: python
@@ -92,7 +92,7 @@ counts = read_accumulated(soc, 10, 1000)[:, 0]    # 每发一个窗口：1000 �
 ```
 
 ```python
-soc.tt_config(0, threshold=1500, wr_smp=32, filt=False, slope=False, invert=False, interp=4, deadtime=5)
+soc.tt_config(0, threshold=1500, wr_smp=32, filt=False, slope=False, invert=False, interp=0, deadtime=5)
 soc.tt_arm(0)
 prog.run_rounds(soc, progress=False)
 tags = soc.tt_readmem(0, "TAG0")          # int32 数组；读取会清空存储
@@ -108,7 +108,7 @@ soc.tt_disarm(0)
 | `filt` | 比较前对输入做 2 点平滑 |
 | `slope` | 按相邻两点之差触发。这版固件没有这个比较器，设为 `True` 会报错 |
 | `invert` | 输入取反（负脉冲） |
-| `interp` | 插值位数，0–4 |
+| `interp` | 插值位数，0–4，设为 0（见下方说明） |
 | `deadtime` | 死时间，5–255 个时钟周期（每周期 3.255 ns）。设得太短，单个脉冲会触发两次；设得太长，相邻事件会漏掉 |
 
 `tt_readmem(blk, mem)` 的 `mem` 可选值：
@@ -121,10 +121,26 @@ soc.tt_disarm(0)
 
 存储满时会发出警告，提示数据可能丢失。
 
-:::{admonition} 还没有确认的两点
+:::{admonition} 关于插值位
 :class: warning
 
-- **时间标记的单位。** 按库的源码推断是“ADC 采样间隔 / 2^插值位数”，4 位插值时约 25 ps 一个单位。使用前用已知间隔的脉冲核对。
+时间标记计的是 DC in 1 的 ADC 采样点，一个采样点为 0.407 ns。当 `interp` 设为 n 位时，每个采样点分成 2^n 个单位，每个单位为 0.407 ns / 2^n。但在这一版固件中，插值位并不反映两个采样点之间的时刻。插值计算用越过阈值后的一个采样点去除阈值，而不是用阈值两侧的两个采样点，因此这些位的值只随阈值和脉冲高度变化，不随到达时间变化，实际时间分辨仍是一个 ADC 采样点，即 0.407 ns。
+
+当 `interp` = 2 或 4 时，如果信号越过阈值落在时钟周期的第一个采样点上（该模块每个时钟周期处理 8 个采样点），时间标记会正好偏晚 8 个采样点（3.26 ns），平均每 8 个标记出现一次。`interp` = 0、1 或 3 时标记是正确的。原因在于模块的时间标记计算部分（文件 `qtt_tag_calc.sv`）中的一行代码，条件 `cfg_inter_i & enc_zero` 只检查 `interp` 的最低位。该问题已作为 [openquantumhardware/qick#453](https://github.com/openquantumhardware/qick/issues/453) 报告给 QICK 开发者。
+
+建议设为 `interp=0`，此时时间标记直接计数 ADC 采样点。已经用 `interp` = 2 或 4 记录的时间标记可以修正。
+
+```python
+# 从插值位以上 3 位为 7 的时间标记中减去 8 个采样点
+interp = 4
+word = 8 << interp
+tags = tags - (((tags >> interp) & 7) == 7) * word
+```
+:::
+
+:::{admonition} 还没有确认的一点
+:class: warning
+
 - **`tt_reset`。** 它只清空可读的存储，驱动里把寄存器复位注释掉了。
 :::
 

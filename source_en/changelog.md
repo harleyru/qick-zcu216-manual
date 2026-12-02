@@ -4,6 +4,7 @@ This manual is for firmware `2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c`. 
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.8 | 2026-12-02 | The [Time tagger](#counting-tagger) section now explains the interpolation bits and recommends `interp=0`, and the example uses it |
 | 1.7 | 2026-12-02 | Added the GitHub repository address to [About this manual](#about) |
 | 1.6 | 2026-12-01 | The [8-channel filter-bank (PFB) readout](#readouts-pfb) section now has a measured figure of 5 frequencies read back at the same time |
 | 1.5 | 2026-12-01 | The RF loopback now uses 45 dB of external attenuation, 31.75 dB of input attenuation, and a band-pass filter, and the [RF readout](#specs-readout) figures were measured again under these conditions. The [8-channel filter-bank (PFB) readout](#readouts-pfb) has been measured and is no longer experimental, with its own [specifications](#specs-pfb) added. [Troubleshooting](#trouble-rfin) now covers readings that are not proportional to the signal and interference from Wi-Fi beacons |

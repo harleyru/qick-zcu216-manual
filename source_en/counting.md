@@ -84,7 +84,7 @@ The time tagger compares the input against a threshold and records the time of e
 | Sample memory | 16384 points (trace segments around each event) |
 | Start | `trigger(tts=[0], t=..., width=...)` in the program |
 | ADC sample interval | 0.407 ns |
-| Interpolation | Up to 4 bits |
+| Interpolation | Up to 4 bits, 0 recommended |
 
 ```{literalinclude} ../examples_en/timetagger.py
 :language: python
@@ -92,7 +92,7 @@ The time tagger compares the input against a threshold and records the time of e
 ```
 
 ```python
-soc.tt_config(0, threshold=1500, wr_smp=32, filt=False, slope=False, invert=False, interp=4, deadtime=5)
+soc.tt_config(0, threshold=1500, wr_smp=32, filt=False, slope=False, invert=False, interp=0, deadtime=5)
 soc.tt_arm(0)
 prog.run_rounds(soc, progress=False)
 tags = soc.tt_readmem(0, "TAG0")          # int32 array; reading clears the memory
@@ -108,7 +108,7 @@ Parameters of `tt_config(blk, threshold, wr_smp=32, filt=False, slope=False, inv
 | `filt` | Smooths the input over 2 points before comparison |
 | `slope` | Triggers on the difference between two adjacent points. This firmware version lacks that comparator, so setting it to `True` raises an error |
 | `invert` | Inverts the input (negative pulses) |
-| `interp` | Number of interpolation bits, 0–4 |
+| `interp` | Number of interpolation bits, 0–4, set it to 0 (see the note below) |
 | `deadtime` | Dead time, 5–255 clock cycles (3.255 ns per cycle). If it is too short, one pulse triggers twice, and if it is too long, adjacent events are missed |
 
 Values of `mem` in `tt_readmem(blk, mem)`:
@@ -121,10 +121,26 @@ Values of `mem` in `tt_readmem(blk, mem)`:
 
 When a memory fills up, a warning states that data may be lost.
 
-:::{admonition} Two points not yet confirmed
+:::{admonition} About the interpolation bits
 :class: warning
 
-- **Unit of the time tags.** Inferred from the library source code, it is `ADC sampling interval / 2^(number of interpolation bits)`, which is about 25 ps per unit with 4-bit interpolation. Check it with pulses of a known spacing before use.
+Time tags count ADC samples on DC in 1, where one sample is 0.407 ns. When `interp` is set to n bits, each sample is split into 2^n units, so one unit is 0.407 ns / 2^n. In this firmware version, however, the interpolation bits do not give the time between two samples. The interpolation divides the threshold by a sample taken after the crossing instead of by the samples on both sides of it, so the value of these bits follows the threshold and the pulse height and not the arrival time. The resolution is therefore one ADC sample, 0.407 ns.
+
+With `interp` = 2 or 4, when the threshold crossing falls on the first sample of a clock cycle (the module handles 8 samples per clock cycle), a tag comes out exactly 8 samples (3.26 ns) late, which on average is one tag in 8. With `interp` = 0, 1, or 3, the tags are correct. The cause is one line in the tag calculation of the module (file `qtt_tag_calc.sv`), where the condition `cfg_inter_i & enc_zero` tests only the lowest bit of `interp`. It is reported to the QICK developers as issue [openquantumhardware/qick#453](https://github.com/openquantumhardware/qick/issues/453).
+
+Setting `interp=0` is recommended, so the tags count ADC samples directly. Tags already recorded with `interp` = 2 or 4 can be corrected.
+
+```python
+# Subtract 8 samples from tags whose 3 bits above the interpolation bits are 7
+interp = 4
+word = 8 << interp
+tags = tags - (((tags >> interp) & 7) == 7) * word
+```
+:::
+
+:::{admonition} One point not yet confirmed
+:class: warning
+
 - **`tt_reset`.** It only clears the readable memories, and the register reset in the driver is commented out.
 :::
 

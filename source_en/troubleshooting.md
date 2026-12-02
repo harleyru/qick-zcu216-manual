@@ -170,3 +170,4 @@ Watch out for these mismatches when reading the QICK library docstrings:
 | `soc.poll_data()` | The documentation says it returns `(data, stats)`, but it actually returns `(length, data)` |
 | `soc.set_iq()` | The documentation says `ch` is the generator number, while it is actually the constant-IQ block number. This firmware does not have this block |
 | Register reset of the time tagger | Commented out in the driver |
+| `interp` parameter of `tt_config` | When set to 2 or 4, on average one tag in 8 comes out exactly 8 samples (3.26 ns) late. With 0, 1, or 3, the tags are correct. See [Time tagger](#counting-tagger) |

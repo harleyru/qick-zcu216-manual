@@ -4,6 +4,7 @@ This manual is for firmware `2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c`. 
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.10 | 2026-12-03 | Corrected the carrier phase description in the [RFSoC 4x2](#rfsoc4x2-phase) chapter. On the 4x2, you need one phase reset at the start of your program to keep the carrier phase the same after every load. The earlier 0.04° / 0.10° figures gave the phase against the readout oscillator, which does not reflect the carrier phase against the pulse envelope, so the chapter now lists values measured on an oscilloscope |
 | 1.9 | 2026-12-03 | Added the [RFSoC 4x2](#rfsoc4x2) chapter explaining what differs from the ZCU216 when you use QICK on the RFSoC 4x2, including the two firmware builds, multi-tone output, and multi-tone readback. Renamed the manual to RFSoC QICKspin User Manual and the GitHub repository to `harleyru/rfsoc-qickspin` |
 | 1.8 | 2026-12-02 | The [Time tagger](#counting-tagger) section now explains the interpolation bits and recommends `interp=0`, and the example uses it |
 | 1.7 | 2026-12-02 | Added the GitHub repository address to [About this manual](#about) |

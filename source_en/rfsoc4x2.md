@@ -1,6 +1,6 @@
 # RFSoC 4x2
 
-The rest of this manual describes the ZCU216. QICK also runs on the Real Digital RFSoC 4x2. This board costs much less and has fewer channels, but its processor and generators use the same clock, which keeps the carrier phase the same after every load. This chapter describes what differs when you use QICK on the 4x2. Programming, pulse definitions and data acquisition work as in the rest of the manual, and only the differences appear here.
+The rest of this manual covers the ZCU216. QICK also runs on the Real Digital RFSoC 4x2. This board costs much less and has fewer channels, but its processor and generators share the same clock, so one phase reset at the start of your program keeps the carrier phase consistent after every load. This chapter explains what differs when you use QICK on the 4x2. Programming, pulse definitions, and data acquisition work just as in the rest of the manual, so this chapter covers only the differences.
 
 (rfsoc4x2-compare)=
 ## Comparison with the ZCU216
@@ -15,7 +15,7 @@ The rest of this manual describes the ZCU216. QICK also runs on the Real Digital
 | Processor time step | 2.325 ns (430.08 MHz) | 2.035 ns (491.52 MHz) |
 | Generator clock | 599.04 MHz, different from the processor | 491.52 MHz, the same as the processor |
 | Digital pins | 4 (pins 0–3) | 8 PMOD pins (0–7), 3.3 V logic |
-| Phase across loads | Needs the phase alignment module and the preamble, see [Phase repeatability](#phase) | No alignment needed, see [Carrier phase](#rfsoc4x2-phase) |
+| Phase across loads | Needs the phase alignment module and the preamble, see [Phase repeatability](#phase) | One phase reset at program start, no alignment module, see [Carrier phase](#rfsoc4x2-phase) |
 
 The 4x2 has no DC outputs. Where the manual uses DC out for a laser gate or a marker, use a trigger output on a PMOD pin instead.
 
@@ -56,10 +56,10 @@ The example programs in this manual run on the 4x2 after you make these changes.
 - Replace the channel numbers using the table in the previous section.
 - Remove every call that sets attenuators and filters (`rfb_set_gen_rf`, `rfb_set_ro_rf` and so on). The 4x2 has no RF board.
 - Replace gates and markers on DC out with `trigger(pins=[...], t=..., width=...)`.
-- Remove the [phase-alignment preamble](#phase-preamble). The 4x2 does not need it, and the firmware has no phase alignment module.
+- Replace the [phase-alignment preamble](#phase-preamble) with one phase reset at program start (see [Carrier phase](#rfsoc4x2-phase)). The 4x2 firmware has no phase alignment module.
 - All times are quantized to the 2.035 ns processor cycle, and pulse lengths to the 2.035 ns generator cycle.
 
-Below is the simplest program. It plays one microwave pulse on DAC B, a 3 µs gate on PMOD pin 0 and a sync pulse on PMOD pin 1.
+Below is the simplest program. It resets the phase of DAC B once at the start, then plays one microwave pulse on DAC B, outputs a 3 µs gate on PMOD pin 0, and sends a sync pulse on PMOD pin 1.
 
 ```python
 from qick.asm_v2 import AveragerProgramV2
@@ -72,7 +72,10 @@ SYNC_PIN = 1    # PMOD pin 1
 class OnePulse(AveragerProgramV2):
     def _initialize(self, cfg):
         self.declare_gen(ch=MW, nqz=1)
+        self.add_pulse(ch=MW, name="rst", style="const", freq=2870.0, phase=0.0, gain=0.0, length=0.01, phrst=1)
         self.add_pulse(ch=MW, name="mw", style="const", freq=2870.0, phase=0.0, gain=0.8, length=0.1)
+        self.pulse(ch=MW, name="rst", t=0.0)   # zero-amplitude pulse, resets the carrier phase once
+        self.delay(1.0)
 
     def _body(self, cfg):
         self.trigger(pins=[SYNC_PIN], t=0.0, width=0.02)
@@ -88,11 +91,13 @@ prog = OnePulse(soccfg, reps=1000, final_delay=10.0)
 (rfsoc4x2-phase)=
 ## Carrier phase
 
-On the ZCU216, the processor and generators run on different clocks. The generator cycle in which a command lands depends on the relative position of the two clocks, so the carrier phase differs after every load and you need [phase alignment](#phase). On the 4x2, both use the same 491.52 MHz clock, so this problem does not exist.
+On the ZCU216, the processor and generators run on different clocks. Which generator cycle a command lands in depends on the relative position of the two clocks, so even with a phase reset at program start, the carrier phase can differ after every load and you need [phase alignment](#phase). On the 4x2, both share the same 491.52 MHz clock, so this issue does not occur, though you still need to reset the phase once.
 
-- The carrier phase is the same after every program load. Over 15 loads, the phase standard deviation was 0.04° at 1 GHz and 0.10° at 2.87 GHz.
+Each generator's oscillator runs continuously from the moment the firmware loads, so your program start has no fixed relation to it. Without a phase reset, the carrier phase against the pulse envelope is random after every load, at about 100° rms over 20 loads. At the start of your program, play one zero-amplitude `phrst=1` pulse on each generator you use, and leave `phrst` off all later pulses so the carrier phase stays the same after every load. A pulse with `phrst` loses its programmed phase (see [Pulse styles](#generators-styles)). The example in the previous section does this.
+
+- After one reset at the start, the carrier phase against the pulse envelope measured 0.47° rms at 1 GHz and 1.35° rms at 2.87 GHz across 20 loads (`qick_4x2_mt`, measured on an oscilloscope).
 - Pulse starts do not jitter by one generator cycle.
-- You need neither a preamble nor calibration.
+- Apart from this one reset, you need no alignment module, preamble, or calibration.
 
 (rfsoc4x2-timing)=
 ## Output timing
@@ -168,7 +173,7 @@ The official QICK time tagger has an error. With an even number of interpolation
 
 | Item | `qick_4x2_v2` | `qick_4x2_mt` |
 |---|---|---|
-| Standard deviation of the carrier phase across loads (15 loads, 1 GHz / 2.87 GHz) | 0.04° / 0.10° | Same |
+| Carrier phase against the pulse envelope across loads, rms (20 loads, 1 GHz / 2.87 GHz, one phase reset at the start) | Not measured | 0.47° / 1.35°, about 100° without a reset |
 | Delay of DAC B after PMOD pin 0 | 101.3 ns | 114.1 ns |
 | Loop latency, DAC A through 30 dB to ADC C, readout 1 | 0.33 µs | 0.33 µs |
 | Loop latency, filter-bank readout | | 0.93 µs |

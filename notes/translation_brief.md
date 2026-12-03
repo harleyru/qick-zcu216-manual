@@ -93,7 +93,7 @@ Chapter titles: 入门 Getting started · 产品概览 Overview · 安装与连�
 时序处理器 Timing processor · 采集 Acquisition · 计数与时间标记 Counting and time tagging · 缓冲区 Buffers ·
 方法速查 API quick reference · 深入指南 In-depth guides · 相位重复性 Phase repeatability · 连续读出 Continuous readout ·
 固件与维护 Firmware and maintenance · 故障排查 Troubleshooting · 附录：辅助模块 Appendix: helper modules ·
-修订记录 Revision history. Manual title: "QICK ZCU216 User Manual".
+修订记录 Revision history. Manual title: "RFSoC QICKspin User Manual".
 
 ## Report
 

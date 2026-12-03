@@ -1,16 +1,18 @@
-# QICK ZCU216 使用手册
+# RFSoC QICKspin 使用手册
 
 [English](README.md) | **中文**
 
-**在线阅读：<https://quantru.org/qick-zcu216-manual/zh/>**。英文版见 <https://quantru.org/qick-zcu216-manual/en/>，GitHub Pages 镜像见 <https://harleyru.github.io/qick-zcu216-manual/>。
+**在线阅读：<https://quantru.org/qick-zcu216-manual/zh/>**。英文版见 <https://quantru.org/qick-zcu216-manual/en/>，GitHub Pages 镜像见 <https://harleyru.github.io/rfsoc-qickspin/>。
 
 这是运行固件 `2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c` 的 QICK 机箱（ZCU216 + RF 板 v2）使用手册，内容包括如何连接、如何编写脉冲程序、如何取回数据，以及典型技术指标。
+
+本手册的主体内容针对 ZCU216，另有一章说明在 Real Digital RFSoC 4x2 上使用 QICK 时的差异，包括其两个固件版本、多频输出和多频回读。
 
 手册面向这版固件的所有用户。这个库里不放某一台设备或某一个实验室的路径、地址、私有工具和测试过程。
 
 手册有中文和英文两个版本，中文版是母本。每一页右上角有语言按钮，点一下就能打开另一种语言的同一页。
 
-手册用 Sphinx 和 Read the Docs 主题生成，和仪器厂商的在线手册是同一套模板。网站发布在 <https://quantru.org/qick-zcu216-manual/>（我们自己的服务器，每次推送到 main 后自动重建），GitHub Pages 上另有镜像 <https://harleyru.github.io/qick-zcu216-manual/>（由 `.github/workflows/pages.yml` 自动构建）。本地构建后打开 `html/index.html`。
+手册用 Sphinx 和 Read the Docs 主题生成，和仪器厂商的在线手册是同一套模板。网站发布在 <https://quantru.org/qick-zcu216-manual/>（我们自己的服务器，每次推送到 main 后自动重建），GitHub Pages 上另有镜像 <https://harleyru.github.io/rfsoc-qickspin/>（由 `.github/workflows/pages.yml` 自动构建）。本地构建后打开 `html/index.html`。
 
 ## 目录
 
@@ -36,7 +38,7 @@ notes/translation_brief.md   翻译的规则和术语表
 python -X utf8 tools/build.py
 ```
 
-该命令生成多页网站 `html/zh` 和 `html/en`、单页版 `single/zh` 和 `single/en`，以及用于发布的合并单页 `artifact/qick-zcu216-manual.html`。构建有任何警告都算失败。
+该命令生成多页网站 `html/zh` 和 `html/en`、单页版 `single/zh` 和 `single/en`，以及用于发布的合并单页 `artifact/rfsoc-qickspin.html`。构建有任何警告都算失败。
 
 ## 写法
 

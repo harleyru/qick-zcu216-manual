@@ -4,6 +4,7 @@ This manual is for firmware `2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c`. 
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.9 | 2026-12-03 | Added the [RFSoC 4x2](#rfsoc4x2) chapter explaining what differs from the ZCU216 when you use QICK on the RFSoC 4x2, including the two firmware builds, multi-tone output, and multi-tone readback. Renamed the manual to RFSoC QICKspin User Manual and the GitHub repository to `harleyru/rfsoc-qickspin` |
 | 1.8 | 2026-12-02 | The [Time tagger](#counting-tagger) section now explains the interpolation bits and recommends `interp=0`, and the example uses it |
 | 1.7 | 2026-12-02 | Added the GitHub repository address to [About this manual](#about) |
 | 1.6 | 2026-12-01 | The [8-channel filter-bank (PFB) readout](#readouts-pfb) section now has a measured figure of 5 frequencies read back at the same time |

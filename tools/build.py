@@ -17,7 +17,7 @@ EDITIONS = (("zh", "source"), ("en", "source_en"))
 SINGLE = ["-D", "html_theme_options.collapse_navigation=0", "-D", "html_theme_options.navigation_depth=2"]
 
 REDIRECT = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>QICK ZCU216 User Manual</title>
+<html lang="en"><head><meta charset="utf-8"><title>RFSoC QICKspin User Manual</title>
 <link rel="canonical" href="en/index.html">
 <meta http-equiv="refresh" content="0; url=en/index.html"></head>
 <body><p><a href="en/index.html">English</a> · <a href="zh/index.html">中文</a></p></body></html>

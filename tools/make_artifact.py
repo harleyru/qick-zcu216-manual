@@ -1,7 +1,7 @@
 """The two single-page builds (Chinese and English) as one self-contained page body for publishing as an Artifact.
 
     python tools/build.py                    builds everything, this included
-    python tools/make_artifact.py            single/zh + single/en -> artifact/qick-zcu216-manual.html
+    python tools/make_artifact.py            single/zh + single/en -> artifact/rfsoc-qickspin.html
 
 The Artifact publisher wraps the file in its own <html><head><body>, and its page may load nothing from the
 site's own _static folder that is not inlined. So: the theme's CSS and JS go inline, the icon font goes in as a
@@ -18,7 +18,7 @@ import re
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(HERE, "single")
-OUT = os.path.join(HERE, "artifact", "qick-zcu216-manual.html")
+OUT = os.path.join(HERE, "artifact", "rfsoc-qickspin.html")
 LANGS = ("zh", "en")
 PREFIX = {"zh": "", "en": "en-"}
 

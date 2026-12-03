@@ -6,7 +6,7 @@ _here = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(_here, "..", "source", "conf.py"), encoding="utf-8") as _fh:
     exec(compile(_fh.read(), "conf.py", "exec"))
 
-project = "QICK ZCU216 User Manual"
+project = "RFSoC QICKspin User Manual"
 language = "en"
 html_title = project
 html_short_title = project

@@ -1,16 +1,18 @@
-# QICK ZCU216 User Manual
+# RFSoC QICKspin User Manual
 
 **English** | [中文](README_zh.md)
 
-**Read the manual online at <https://quantru.org/qick-zcu216-manual/>.** The Chinese edition is at <https://quantru.org/qick-zcu216-manual/zh/>, and a GitHub Pages mirror is at <https://harleyru.github.io/qick-zcu216-manual/en/>.
+**Read the manual online at <https://quantru.org/qick-zcu216-manual/>.** The Chinese edition is at <https://quantru.org/qick-zcu216-manual/zh/>, and a GitHub Pages mirror is at <https://harleyru.github.io/rfsoc-qickspin/en/>.
 
 This manual covers the QICK chassis (ZCU216 + RF board v2) running firmware `2026-11-28_216_tprocv2r26_rfbv2_v6tile1_palign_c`. It explains how to connect the chassis, write pulse programs, and retrieve data, and lists typical specifications.
+
+The body of this manual covers the ZCU216. A separate chapter explains what differs when you use QICK on the Real Digital RFSoC 4x2, including its two firmware builds, multi-tone output, and multi-tone readback.
 
 The manual is written for anyone using this firmware. This repository keeps no paths, addresses, private tools, or test procedures tied to a particular instrument or lab.
 
 The manual has Chinese and English editions, with the Chinese edition as the master. A language button at the top right of every page opens the matching page in the other language.
 
-The manual is built with Sphinx and the Read the Docs theme, the same template used by instrument vendors for their online manuals. It is published at https://quantru.org/qick-zcu216-manual/ on our own server, which rebuilds on every push to main, and mirrored on GitHub Pages at https://harleyru.github.io/qick-zcu216-manual/ via `.github/workflows/pages.yml` on every push to main. After a local build, open `html/index.html`.
+The manual is built with Sphinx and the Read the Docs theme, the same template used by instrument vendors for their online manuals. It is published at https://quantru.org/qick-zcu216-manual/ on our own server, which rebuilds on every push to main, and mirrored on GitHub Pages at https://harleyru.github.io/rfsoc-qickspin/ via `.github/workflows/pages.yml` on every push to main. After a local build, open `html/index.html`.
 
 ## Layout
 
@@ -36,7 +38,7 @@ Building the manual requires `sphinx`, `sphinx_rtd_theme`, and `myst-parser`.
 python -X utf8 tools/build.py
 ```
 
-The command generates the multi-page sites `html/zh` and `html/en`, the single-page versions `single/zh` and `single/en`, and the merged single-page file `artifact/qick-zcu216-manual.html` for publishing. Any build warning fails the build.
+The command generates the multi-page sites `html/zh` and `html/en`, the single-page versions `single/zh` and `single/en`, and the merged single-page file `artifact/rfsoc-qickspin.html` for publishing. Any build warning fails the build.
 
 ## Writing conventions
 

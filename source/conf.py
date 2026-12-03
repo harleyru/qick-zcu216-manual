@@ -1,10 +1,10 @@
-# Sphinx configuration of the QICK ZCU216 manual (Read the Docs theme, Markdown sources through MyST).
+# Sphinx configuration of the RFSoC QICKspin manual (Read the Docs theme, Markdown sources through MyST).
 import re
 
 from sphinx.search import languages
 from sphinx.search.en import SearchEnglish
 
-project = "QICK ZCU216 使用手册"
+project = "RFSoC QICKspin 使用手册"
 author = "Shihao Ru"
 copyright = "2026, Shihao Ru, Weibo Gao group, Nanyang Technological University. Text: CC BY 4.0; code: MIT"
 version = "palign_c"
@@ -27,8 +27,8 @@ html_theme_options = {
     "prev_next_buttons_location": "bottom",
     "style_external_links": False,
 }
-html_title = "QICK ZCU216 使用手册"
-html_short_title = "QICK ZCU216 使用手册"
+html_title = "RFSoC QICKspin 使用手册"
+html_short_title = "RFSoC QICKspin 使用手册"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
 html_show_sourcelink = False
